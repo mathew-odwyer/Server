@@ -31,23 +31,23 @@ internal sealed class MapLocator : IMapLocator
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-        logger.LogDebug("Locating map '{MapName}'", name);
+        this.logger.LogDebug("Locating map '{MapName}'", name);
 
         // This is required to ensure that on both windows and Linux operating systems the file path can be located regardless of case-sensitivity.
-        string fullPath = Path.Combine(options.Value.BasePath, $"{name.ToLowerInvariant()}.tmx");
-        if (!fileSystem.File.Exists(fullPath))
+        string fullPath = Path.Combine(this.options.Value.BasePath, $"{name.ToLowerInvariant()}.tmx");
+        if (!this.fileSystem.File.Exists(fullPath))
         {
             // Do not leak full file-system path to the map file, instead log an error.
-            logger.LogError("Failed to locate map at path: '{Path}'", fullPath);
+            this.logger.LogError("Failed to locate map at path: '{Path}'", fullPath);
             throw new ResourceNotFoundException("Map", name);
         }
 
-        string data = await fileSystem.File.ReadAllTextAsync(fullPath, cancellationToken).ConfigureAwait(false);
+        string data = await this.fileSystem.File.ReadAllTextAsync(fullPath, cancellationToken).ConfigureAwait(false);
 
         // If there is no content in the TMX file, that is not a valid TMX file - so throw an error (500).
         if (string.IsNullOrWhiteSpace(data))
         {
-            logger.LogWarning("Failed to read contents of map at path: '{FullPath}'", fullPath);
+            this.logger.LogWarning("Failed to read contents of map at path: '{FullPath}'", fullPath);
             throw new InvalidOperationException($"Failed to read contents of map at path: '{fullPath}'");
         }
 

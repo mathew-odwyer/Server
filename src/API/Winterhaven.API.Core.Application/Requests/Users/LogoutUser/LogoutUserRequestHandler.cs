@@ -98,18 +98,18 @@ public sealed class LogoutUserRequestHandler : IRequestHandler<LogoutUserRequest
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        var actor = actorContext.Actor;
-        var userAccount = await userAccountRepository.GetByIdAsync(actor.Id, cancellationToken).ConfigureAwait(false)
+        var actor = this.actorContext.Actor;
+        var userAccount = await this.userAccountRepository.GetByIdAsync(actor.Id, cancellationToken).ConfigureAwait(false)
             ?? throw new ResourceNotFoundException(nameof(UserAccount), actor.Id);
 
-        logger.LogInformation("User logging out with ID: {UserAccountId}", userAccount.Id);
+        this.logger.LogInformation("User logging out with ID: {UserAccountId}", userAccount.Id);
 
-        var work = unitOfWorkFactory.CreateUnitOfWork();
-        var activeSession = await userSessionTokenRepository.GetActiveSessionAsync(userAccount.Id, cancellationToken).ConfigureAwait(false);
+        var work = this.unitOfWorkFactory.CreateUnitOfWork();
+        var activeSession = await this.userSessionTokenRepository.GetActiveSessionAsync(userAccount.Id, cancellationToken).ConfigureAwait(false);
 
         if (activeSession == null)
         {
-            logger.LogError("Failed to locate active session for user with ID: '{UserAccountId}'", userAccount.Id);
+            this.logger.LogError("Failed to locate active session for user with ID: '{UserAccountId}'", userAccount.Id);
             throw new InvalidOperationException($"Failed to locate an active session for user with ID: '{userAccount.Id}'");
         }
 
@@ -121,7 +121,7 @@ public sealed class LogoutUserRequestHandler : IRequestHandler<LogoutUserRequest
         catch (EntityPersistenceException ex)
         {
             // Lets keep this here just in-case someone attempts to spoof tokens. There's really no need for concurrency handling, but a DB failure will bubble up as a 500 without context.
-            logger.LogError(ex, "Failed to logout from active session for user with ID: {UserAccountId}", userAccount.Id);
+            this.logger.LogError(ex, "Failed to logout from active session for user with ID: {UserAccountId}", userAccount.Id);
             throw new ConflictException("Logout failed due to a system error.", ex);
         }
     }

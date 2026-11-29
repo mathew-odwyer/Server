@@ -36,10 +36,10 @@ public sealed class UserAccountController : ApiControllerBase
     {
         ArgumentNullException.ThrowIfNull(requestDto);
 
-        var request = Mapper.Map<LoginUserRequest>(requestDto);
-        var response = await Sender.Send(request, cancellationToken).ConfigureAwait(false);
+        var request = this.Mapper.Map<LoginUserRequest>(requestDto);
+        var response = await this.Sender.Send(request, cancellationToken).ConfigureAwait(false);
 
-        return Ok(Mapper.Map<LoginUserResponseDto>(response));
+        return this.Ok(this.Mapper.Map<LoginUserResponseDto>(response));
     }
 
     /// <summary>
@@ -57,8 +57,8 @@ public sealed class UserAccountController : ApiControllerBase
     {
         var request = new LogoutUserRequest();
 
-        await Sender.Send(request, cancellationToken).ConfigureAwait(false);
-        return NoContent();
+        await this.Sender.Send(request, cancellationToken).ConfigureAwait(false);
+        return this.NoContent();
     }
 
     /// <summary>
@@ -79,10 +79,10 @@ public sealed class UserAccountController : ApiControllerBase
     {
         ArgumentNullException.ThrowIfNull(requestDto);
 
-        var request = Mapper.Map<RefreshTokenRequest>(requestDto);
-        var response = await Sender.Send(request, cancellationToken).ConfigureAwait(false);
+        var request = this.Mapper.Map<RefreshTokenRequest>(requestDto);
+        var response = await this.Sender.Send(request, cancellationToken).ConfigureAwait(false);
 
-        return Ok(Mapper.Map<RefreshTokenResponseDto>(response));
+        return this.Ok(this.Mapper.Map<RefreshTokenResponseDto>(response));
     }
 
     /// <summary>
@@ -102,9 +102,9 @@ public sealed class UserAccountController : ApiControllerBase
     {
         ArgumentNullException.ThrowIfNull(requestDto);
 
-        var request = Mapper.Map<RegisterUserRequest>(requestDto);
-        await Sender.Send(request, cancellationToken).ConfigureAwait(false);
+        var request = this.Mapper.Map<RegisterUserRequest>(requestDto);
+        await this.Sender.Send(request, cancellationToken).ConfigureAwait(false);
 
-        return NoContent();
+        return this.NoContent();
     }
 }

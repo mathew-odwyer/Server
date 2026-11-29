@@ -8,5 +8,5 @@ namespace Winterhaven.API.Presentation.Mappings.Maps;
 [ExcludeFromCodeCoverage]
 internal sealed class MapMapper : Profile
 {
-    public MapMapper() => CreateMap<GetMapRequestDto, GetMapRequest>();
+    public MapMapper() => this.CreateMap<GetMapRequestDto, GetMapRequest>();
 }

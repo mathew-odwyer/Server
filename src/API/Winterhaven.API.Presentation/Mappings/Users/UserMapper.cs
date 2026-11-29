@@ -12,10 +12,10 @@ internal sealed class UserMapper : Profile
 {
     public UserMapper()
     {
-        CreateMap<RegisterUserRequestDto, RegisterUserRequest>();
-        CreateMap<LoginUserRequestDto, LoginUserRequest>();
-        CreateMap<RefreshTokenRequestDto, RefreshTokenRequest>();
-        CreateMap<LoginUserResponse, LoginUserResponseDto>();
-        CreateMap<RefreshTokenResponse, RefreshTokenResponseDto>();
+        this.CreateMap<RegisterUserRequestDto, RegisterUserRequest>();
+        this.CreateMap<LoginUserRequestDto, LoginUserRequest>();
+        this.CreateMap<RefreshTokenRequestDto, RefreshTokenRequest>();
+        this.CreateMap<LoginUserResponse, LoginUserResponseDto>();
+        this.CreateMap<RefreshTokenResponse, RefreshTokenResponseDto>();
     }
 }

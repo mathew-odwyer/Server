@@ -24,7 +24,7 @@ internal sealed class ActorContext : IActorContext
     {
         get
         {
-            var user = accessor?.HttpContext?.User;
+            var user = this.accessor?.HttpContext?.User;
 
             if (user != null && user.Identity?.IsAuthenticated == true)
             {
@@ -32,7 +32,7 @@ internal sealed class ActorContext : IActorContext
 
                 if (!string.IsNullOrWhiteSpace(identifier) && Guid.TryParse(identifier, out var actorId))
                 {
-                    return actorRepository.GetById(actorId) ?? throw new ResourceNotFoundException(nameof(Core.Domain.Entities.Users.Actor), actorId);
+                    return this.actorRepository.GetById(actorId) ?? throw new ResourceNotFoundException(nameof(Core.Domain.Entities.Users.Actor), actorId);
                 }
             }
 

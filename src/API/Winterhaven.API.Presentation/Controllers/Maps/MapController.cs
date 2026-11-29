@@ -38,9 +38,9 @@ public sealed class MapController : ApiControllerBase
     {
         ArgumentNullException.ThrowIfNull(requestDto);
 
-        var request = Mapper.Map<GetMapRequest>(requestDto);
-        var response = await Sender.Send(request, cancellationToken).ConfigureAwait(false);
+        var request = this.Mapper.Map<GetMapRequest>(requestDto);
+        var response = await this.Sender.Send(request, cancellationToken).ConfigureAwait(false);
 
-        return Ok(response);
+        return this.Ok(response);
     }
 }

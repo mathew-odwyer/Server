@@ -62,7 +62,7 @@ public static class ServiceCollectionExtensions
     private static IServiceCollection AddGatewayClient<TClient>(this IServiceCollection services, string route)
         where TClient : class
     {
-        services.AddRefitClient<TClient>(x => new RefitSettings()
+        services.AddRefitGeneratedClient<TClient>(x => new RefitSettings()
         {
             ExceptionFactory = x.GetRequiredService<ApiExceptionFactory>().CreateAsync,
         })

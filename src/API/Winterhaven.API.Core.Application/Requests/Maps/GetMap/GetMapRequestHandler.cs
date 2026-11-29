@@ -50,8 +50,8 @@ public sealed class GetMapRequestHandler : IRequestHandler<GetMapRequest, GetMap
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        logger.LogDebug("Fetching map '{MapName}'", request.Name);
-        var mapData = await mapLocator.LocateMapDataAsync(request.Name, cancellationToken).ConfigureAwait(false);
+        this.logger.LogDebug("Fetching map '{MapName}'", request.Name);
+        var mapData = await this.mapLocator.LocateMapDataAsync(request.Name, cancellationToken).ConfigureAwait(false);
 
         return new GetMapResponse(
             Name: mapData.Name,

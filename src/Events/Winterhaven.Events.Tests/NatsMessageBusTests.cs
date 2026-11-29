@@ -26,23 +26,29 @@ internal sealed class NatsMessageBusTests
     [SetUp]
     public void SetUp()
     {
-        logger = Substitute.For<ILogger<NatsMessageBus>>();
-        connection = Substitute.For<INatsConnection>();
-        messageBus = new NatsMessageBus(logger, connection);
-        capturedToken = default;
+        this.logger = Substitute.For<ILogger<NatsMessageBus>>();
+        this.connection = Substitute.For<INatsConnection>();
+        this.messageBus = new NatsMessageBus(this.logger, this.connection);
+        this.capturedToken = default;
     }
 
     [TearDown]
-    public async Task TearDown() =>
-        await connection.DisposeAsync().ConfigureAwait(false);
+    public async Task TearDown()
+    {
+        await this.connection.DisposeAsync().ConfigureAwait(false);
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenConnectionIsNull() =>
-        Assert.Throws<ArgumentNullException>(() => new NatsMessageBus(logger, null));
+    public void ConstructorShouldThrowArgumentNullExceptionWhenConnectionIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => new NatsMessageBus(this.logger, null));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull() =>
-        Assert.Throws<ArgumentNullException>(() => new NatsMessageBus(null, connection));
+    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => new NatsMessageBus(null, this.connection));
+    }
 
     [Test]
     public async Task PublishAsyncShouldInvokeNatsConnectionPublishAsyncOnceWhenInvoked()
@@ -56,10 +62,10 @@ internal sealed class NatsMessageBusTests
         var cancellationToken = new CancellationToken();
 
         // Act
-        await messageBus.PublishAsync(notification, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await this.messageBus.PublishAsync(notification, cancellationToken: cancellationToken).ConfigureAwait(false);
 
         // Assert
-        await connection.Received(1).PublishAsync(
+        await this.connection.Received(1).PublishAsync(
             subject: UserLoggedInEvent.GetPublishEventRoute(new PublishOptions()),
             data: Arg.Is<UserLoggedInEvent>(x =>
                 x.UserAccountId == notification.UserAccountId &&
@@ -69,29 +75,33 @@ internal sealed class NatsMessageBusTests
     }
 
     [Test]
-    public void PublishAsyncShouldThrowArgumentNullExceptionWhenEventIsNull() =>
-        Assert.ThrowsAsync<ArgumentNullException>(() =>
-            messageBus.PublishAsync<UserLoggedInEvent>(null));
+    public async Task PublishAsyncShouldThrowArgumentNullExceptionWhenEventIsNull()
+    {
+        await Assert.ThrowsAsync<ArgumentNullException>(() =>
+            this.messageBus.PublishAsync<UserLoggedInEvent>(null)).ConfigureAwait(false);
+    }
 
     [Test]
-    public void SubscribeAsyncShouldThrowArgumentNullExceptionWhenConsumerIsNull() =>
-        Assert.ThrowsAsync<ArgumentNullException>(() =>
-            messageBus.SubscribeAsync<UserLoggedInEvent>(null));
+    public async Task SubscribeAsyncShouldThrowArgumentNullExceptionWhenConsumerIsNull()
+    {
+        await Assert.ThrowsAsync<ArgumentNullException>(() =>
+            this.messageBus.SubscribeAsync<UserLoggedInEvent>(null)).ConfigureAwait(false);
+    }
 
     [Test]
     public async Task SubscribeAsyncShouldSubscribeToSubjectNamedAfterMessageType()
     {
         // Arrange
-        var channel = SetUpSubscribeCore<UserLoggedInEvent>();
+        var channel = this.SetUpSubscribeCore<UserLoggedInEvent>();
         channel.Writer.Complete();
 
         // Act
-        await messageBus.SubscribeAsync<UserLoggedInEvent>(
+        await this.messageBus.SubscribeAsync<UserLoggedInEvent>(
             (_, _) => Task.CompletedTask)
             .ConfigureAwait(false);
 
         // Assert
-        await connection.Received(1)
+        await this.connection.Received(1)
             .SubscribeCoreAsync<UserLoggedInEvent>(
                 subject: UserLoggedInEvent.GetSubscribeEventRoute(new SubscribeOptions()),
                 cancellationToken: Arg.Any<CancellationToken>())
@@ -102,43 +112,43 @@ internal sealed class NatsMessageBusTests
     public async Task SubscribeAsyncShouldPassLinkedTokenToSubscribeCoreAsync()
     {
         // Arrange
-        var channel = SetUpSubscribeCore<UserLoggedInEvent>();
+        var channel = this.SetUpSubscribeCore<UserLoggedInEvent>();
         channel.Writer.Complete();
 
         using var callerCts = new CancellationTokenSource();
 
         // Act
-        await messageBus.SubscribeAsync<UserLoggedInEvent>(
+        await this.messageBus.SubscribeAsync<UserLoggedInEvent>(
             consumer: (_, _) => Task.CompletedTask,
             cancellationToken: callerCts.Token)
             .ConfigureAwait(false);
 
         // Assert
-        Assert.That(capturedToken, Is.Not.EqualTo(callerCts.Token));
+        Assert.That(this.capturedToken, Is.Not.EqualTo(callerCts.Token));
     }
 
     [Test]
     public async Task SubscribeAsyncShouldCancelSubscribeCoreAsyncTokenWhenCallerTokenIsCancelled()
     {
         // Arrange
-        var channel = SetUpSubscribeCore<UserLoggedInEvent>();
+        var channel = this.SetUpSubscribeCore<UserLoggedInEvent>();
         channel.Writer.Complete();
 
         using var callerCts = new CancellationTokenSource();
 
         // Act
-        await messageBus.SubscribeAsync<UserLoggedInEvent>(
+        await this.messageBus.SubscribeAsync<UserLoggedInEvent>(
             consumer: (_, _) => Task.CompletedTask,
             cancellationToken: callerCts.Token)
             .ConfigureAwait(false);
 
-        Assert.That(capturedToken.IsCancellationRequested, Is.False,
+        Assert.That(this.capturedToken.IsCancellationRequested, Is.False,
             "Token should not be cancelled before caller cancels");
 
         await callerCts.CancelAsync().ConfigureAwait(false);
 
         // Assert
-        Assert.That(capturedToken.IsCancellationRequested, Is.True,
+        Assert.That(this.capturedToken.IsCancellationRequested, Is.True,
             "Linked token must be cancelled when the caller's token is cancelled");
     }
 
@@ -146,21 +156,21 @@ internal sealed class NatsMessageBusTests
     public async Task SubscribeAsyncShouldCancelSubscribeCoreAsyncTokenWhenSubscriptionIsDisposed()
     {
         // Arrange
-        SetUpSubscribeCore<UserLoggedInEvent>();
+        this.SetUpSubscribeCore<UserLoggedInEvent>();
 
         // Act
-        var subscription = await messageBus.SubscribeAsync<UserLoggedInEvent>(
+        var subscription = await this.messageBus.SubscribeAsync<UserLoggedInEvent>(
             consumer: (_, _) => Task.CompletedTask,
             cancellationToken: CancellationToken.None)
             .ConfigureAwait(false);
 
-        Assert.That(capturedToken.IsCancellationRequested, Is.False,
+        Assert.That(this.capturedToken.IsCancellationRequested, Is.False,
             "Token should not be cancelled before disposal");
 
         await subscription.DisposeAsync().ConfigureAwait(false);
 
         // Assert
-        Assert.That(capturedToken.IsCancellationRequested, Is.True,
+        Assert.That(this.capturedToken.IsCancellationRequested, Is.True,
             "Linked token must be cancelled when the subscription is disposed");
     }
 
@@ -168,7 +178,7 @@ internal sealed class NatsMessageBusTests
     public async Task SubscribeAsyncShouldInvokeConsumerWhenMessageIsReceived()
     {
         // Arrange
-        var channel = SetUpSubscribeCore<UserLoggedInEvent>();
+        var channel = this.SetUpSubscribeCore<UserLoggedInEvent>();
 
         var received = new List<UserLoggedInEvent>();
         var consumerInvoked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -183,7 +193,7 @@ internal sealed class NatsMessageBusTests
         var expected = new UserLoggedInEvent(userAccountId: Guid.NewGuid(), accessToken: "token");
 
         // Act
-        await messageBus.SubscribeAsync<UserLoggedInEvent>(Consumer).ConfigureAwait(false);
+        await this.messageBus.SubscribeAsync<UserLoggedInEvent>(Consumer).ConfigureAwait(false);
 
         await channel.Writer.WriteAsync(new NatsMsg<UserLoggedInEvent> { Data = expected })
             .ConfigureAwait(false);
@@ -204,7 +214,7 @@ internal sealed class NatsMessageBusTests
     public async Task SubscribeAsyncShouldNotInvokeConsumerWhenMessageDataIsNull()
     {
         // Arrange
-        var channel = SetUpSubscribeCore<UserLoggedInEvent>();
+        var channel = this.SetUpSubscribeCore<UserLoggedInEvent>();
 
         int callCount = 0;
         var sentinelReceived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -218,7 +228,7 @@ internal sealed class NatsMessageBusTests
         }
 
         // Act
-        await messageBus.SubscribeAsync<UserLoggedInEvent>(Consumer).ConfigureAwait(false);
+        await this.messageBus.SubscribeAsync<UserLoggedInEvent>(Consumer).ConfigureAwait(false);
 
         await channel.Writer.WriteAsync(new NatsMsg<UserLoggedInEvent> { Data = null })
             .ConfigureAwait(false);
@@ -236,7 +246,7 @@ internal sealed class NatsMessageBusTests
     public async Task SubscribeAsyncShouldLogErrorAndContinueWhenConsumerThrowsNonCancellationException()
     {
         // Arrange
-        var channel = SetUpSubscribeCore<UserLoggedInEvent>();
+        var channel = this.SetUpSubscribeCore<UserLoggedInEvent>();
 
         int callCount = 0;
         var secondMessageReceived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -255,7 +265,7 @@ internal sealed class NatsMessageBusTests
         }
 
         // Act
-        await messageBus.SubscribeAsync<UserLoggedInEvent>((_, _) => Consumer(null)).ConfigureAwait(false);
+        await this.messageBus.SubscribeAsync<UserLoggedInEvent>((_, _) => Consumer(null)).ConfigureAwait(false);
 
         await channel.Writer.WriteAsync(message).ConfigureAwait(false);
         await channel.Writer.WriteAsync(message).ConfigureAwait(false);
@@ -264,7 +274,7 @@ internal sealed class NatsMessageBusTests
         await secondMessageReceived.Task.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
         channel.Writer.Complete();
 
-        logger.Received(1).Log(
+        this.logger.Received(1).Log(
             LogLevel.Error,
             Arg.Any<EventId>(),
             Arg.Any<object>(),
@@ -276,7 +286,7 @@ internal sealed class NatsMessageBusTests
     public async Task SubscribeAsyncShouldExitLoopWhenConsumerThrowsOperationCanceledException()
     {
         // Arrange
-        var channel = SetUpSubscribeCore<UserLoggedInEvent>();
+        var channel = this.SetUpSubscribeCore<UserLoggedInEvent>();
 
         var consumerCalled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -287,7 +297,7 @@ internal sealed class NatsMessageBusTests
         }
 
         // Act
-        var subscription = await messageBus.SubscribeAsync<UserLoggedInEvent>(Consumer)
+        var subscription = await this.messageBus.SubscribeAsync<UserLoggedInEvent>(Consumer)
             .ConfigureAwait(false);
 
         await channel.Writer.WriteAsync(new NatsMsg<UserLoggedInEvent>
@@ -301,7 +311,7 @@ internal sealed class NatsMessageBusTests
         await subscription.DisposeAsync().ConfigureAwait(false);
 
         // Assert — OCE must not be treated as a general error
-        logger.DidNotReceive().Log(
+        this.logger.DidNotReceive().Log(
             LogLevel.Error,
             Arg.Any<EventId>(),
             Arg.Any<object>(),
@@ -317,10 +327,10 @@ internal sealed class NatsMessageBusTests
         fakeSubscription.Msgs.Returns(channel.Reader);
 
 #pragma warning disable CA2012
-        connection
+        this.connection
             .SubscribeCoreAsync<TData>(
                 Arg.Any<string>(),
-                cancellationToken: Arg.Do<CancellationToken>(t => capturedToken = t))
+                cancellationToken: Arg.Do<CancellationToken>(t => this.capturedToken = t))
             .Returns(_ => ValueTask.FromResult(fakeSubscription));
 #pragma warning restore CA2012
 

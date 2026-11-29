@@ -32,9 +32,9 @@ public sealed class PlayerController : ApiControllerBase
     public async Task<IActionResult> Get(CancellationToken cancellationToken = default)
     {
         var request = new GetPlayerRequest();
-        var response = await Sender.Send(request, cancellationToken).ConfigureAwait(false);
+        var response = await this.Sender.Send(request, cancellationToken).ConfigureAwait(false);
 
-        return Ok(Mapper.Map<GetPlayerResponseDto>(response));
+        return this.Ok(this.Mapper.Map<GetPlayerResponseDto>(response));
     }
 
     /// <summary>
@@ -55,9 +55,9 @@ public sealed class PlayerController : ApiControllerBase
     {
         ArgumentNullException.ThrowIfNull(requestDto);
 
-        var request = Mapper.Map<UpdatePlayerRequest>(requestDto);
-        await Sender.Send(request, cancellationToken).ConfigureAwait(false);
+        var request = this.Mapper.Map<UpdatePlayerRequest>(requestDto);
+        await this.Sender.Send(request, cancellationToken).ConfigureAwait(false);
 
-        return NoContent();
+        return this.NoContent();
     }
 }

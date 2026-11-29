@@ -11,7 +11,7 @@ internal sealed class PlayerMapper : Profile
 {
     public PlayerMapper()
     {
-        CreateMap<UpdatePlayerRequestDto, UpdatePlayerRequest>();
-        CreateMap<GetPlayerResponse, GetPlayerResponseDto>();
+        this.CreateMap<UpdatePlayerRequestDto, UpdatePlayerRequest>();
+        this.CreateMap<GetPlayerResponse, GetPlayerResponseDto>();
     }
 }

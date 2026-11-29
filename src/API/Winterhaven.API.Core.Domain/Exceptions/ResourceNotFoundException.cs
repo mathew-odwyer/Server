@@ -54,8 +54,8 @@ public sealed class ResourceNotFoundException : Exception
     public ResourceNotFoundException(string name, object key)
         : base($"Resource '{name}' ({key}) was not found.")
     {
-        Name = name;
-        Key = key;
+        this.Name = name;
+        this.Key = key;
     }
 
     /// <summary>

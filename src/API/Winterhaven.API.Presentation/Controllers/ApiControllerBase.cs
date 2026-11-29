@@ -24,7 +24,7 @@ public abstract class ApiControllerBase : ControllerBase
     /// <value>
     ///   The mapper used for mapping objects.
     /// </value>
-    protected IMapper Mapper => mapper ??= HttpContext.RequestServices.GetRequiredService<IMapper>();
+    protected IMapper Mapper => this.mapper ??= this.HttpContext.RequestServices.GetRequiredService<IMapper>();
 
     /// <summary>
     ///   Gets the sender for handling MediatR requests.
@@ -32,5 +32,5 @@ public abstract class ApiControllerBase : ControllerBase
     /// <value>
     ///   The <see cref="ISender"/> used to send requests to the MediatR pipeline.
     /// </value>
-    protected ISender Sender => sender ??= HttpContext.RequestServices.GetRequiredService<ISender>();
+    protected ISender Sender => this.sender ??= this.HttpContext.RequestServices.GetRequiredService<ISender>();
 }

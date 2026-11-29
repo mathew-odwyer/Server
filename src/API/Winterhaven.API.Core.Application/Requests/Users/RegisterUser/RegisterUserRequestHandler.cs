@@ -81,11 +81,11 @@ public sealed class RegisterUserRequestHandler : IRequestHandler<RegisterUserReq
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        logger.LogDebug("Handling user registration for new user: '{Username}'", request.Username);
+        this.logger.LogDebug("Handling user registration for new user: '{Username}'", request.Username);
 
-        var work = unitOfWorkFactory.CreateUnitOfWork();
+        var work = this.unitOfWorkFactory.CreateUnitOfWork();
 
-        var userAccount = await userRegistrar.RegisterUserAsync(
+        var userAccount = await this.userRegistrar.RegisterUserAsync(
             emailAddress: request.EmailAddress,
             username: request.Username,
             password: request.Password)
@@ -98,11 +98,11 @@ public sealed class RegisterUserRequestHandler : IRequestHandler<RegisterUserReq
             Type = ActorType.User,
         };
 
-        await actorRepository.AddAsync(actor, cancellationToken).ConfigureAwait(false);
-        await userAccountRepository.AddAsync(userAccount, cancellationToken).ConfigureAwait(false);
+        await this.actorRepository.AddAsync(actor, cancellationToken).ConfigureAwait(false);
+        await this.userAccountRepository.AddAsync(userAccount, cancellationToken).ConfigureAwait(false);
 
         await work.SaveAsync(cancellationToken).ConfigureAwait(false);
 
-        logger.LogDebug("User registration succeeded for username: {Username}", request.Username);
+        this.logger.LogDebug("User registration succeeded for username: {Username}", request.Username);
     }
 }

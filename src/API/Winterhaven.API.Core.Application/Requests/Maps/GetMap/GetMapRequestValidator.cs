@@ -10,7 +10,7 @@ public sealed class GetMapRequestValidator : AbstractValidator<GetMapRequest>
     /// <summary>
     ///   Initializes a new instance of the <see cref="GetMapRequestValidator"/> class.
     /// </summary>
-    public GetMapRequestValidator() => RuleFor(x => x.Name)
+    public GetMapRequestValidator() => this.RuleFor(x => x.Name)
             .NotEmpty()
             .WithMessage("You must provide a map name.");
 }

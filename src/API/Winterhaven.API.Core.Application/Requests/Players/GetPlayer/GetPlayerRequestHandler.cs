@@ -71,13 +71,13 @@ public sealed class GetPlayerRequestHandler : IRequestHandler<GetPlayerRequest, 
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        var actor = actorContext.Actor;
-        var userAccount = await userAccountRepository.GetByIdAsync(actor.Id, cancellationToken).ConfigureAwait(false)
+        var actor = this.actorContext.Actor;
+        var userAccount = await this.userAccountRepository.GetByIdAsync(actor.Id, cancellationToken).ConfigureAwait(false)
             ?? throw new ResourceNotFoundException(nameof(UserAccount), actor.Id);
 
         var player = userAccount.Player;
 
-        logger.LogDebug("Fetching player with ID: '{PlayerId}'", player.Id);
+        this.logger.LogDebug("Fetching player with ID: '{PlayerId}'", player.Id);
 
         return new GetPlayerResponse(
             Id: player.Id,

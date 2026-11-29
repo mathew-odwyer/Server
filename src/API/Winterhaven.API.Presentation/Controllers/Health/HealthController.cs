@@ -20,9 +20,12 @@ public sealed class HealthController : ApiControllerBase
     /// </returns>
     [HttpGet]
     [DisableRateLimiting]
-    public IActionResult Get() => Ok(new
+    public IActionResult Get()
     {
-        Status = "Healthiness",
-        TimeStamp = DateTime.UtcNow
-    });
+        return this.Ok(new
+        {
+            Status = "Healthiness",
+            TimeStamp = DateTime.UtcNow
+        });
+    }
 }

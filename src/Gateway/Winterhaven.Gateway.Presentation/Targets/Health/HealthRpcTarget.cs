@@ -20,7 +20,10 @@ internal sealed record HealthHeartbeatRpcResult(
 internal sealed class HealthRpcTarget : IRpcTarget
 {
     [JsonRpcMethod("health.heartbeat")]
-    public static HealthHeartbeatRpcResult Heartbeat() => new(IsAlive: true);
+    public static HealthHeartbeatRpcResult Heartbeat()
+    {
+        return new(IsAlive: true);
+    }
 
     [JsonRpcMethod("health.ping", UseSingleObjectParameterDeserialization = true)]
     public static HealthPingRpcResult Ping(HealthPingRpcParameters parameters)

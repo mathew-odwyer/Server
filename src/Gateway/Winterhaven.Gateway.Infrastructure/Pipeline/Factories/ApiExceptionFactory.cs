@@ -24,7 +24,7 @@ internal class ApiExceptionFactory
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
-    public async Task<Exception?> CreateAsync(HttpResponseMessage response)
+    public async ValueTask<Exception?> CreateAsync(HttpResponseMessage response)
     {
         if (response.IsSuccessStatusCode)
         {

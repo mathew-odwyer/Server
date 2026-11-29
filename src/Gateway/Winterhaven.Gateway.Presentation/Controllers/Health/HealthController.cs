@@ -28,9 +28,12 @@ public sealed class HealthController : ControllerBase
     ///   Returns an <see cref="IActionResult"/> containing the health status and current UTC timestamp.
     /// </returns>
     [HttpGet]
-    public IActionResult Get() => Ok(new
+    public IActionResult Get()
     {
-        Status = "Healthiness",
-        TimeStamp = timeProvider.GetUtcNow(),
-    });
+        return this.Ok(new
+        {
+            Status = "Healthiness",
+            TimeStamp = this.timeProvider.GetUtcNow(),
+        });
+    }
 }

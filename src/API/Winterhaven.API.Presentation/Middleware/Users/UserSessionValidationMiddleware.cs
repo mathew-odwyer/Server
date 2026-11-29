@@ -32,7 +32,7 @@ internal sealed class UserSessionValidationMiddleware
 
             if (isServer)
             {
-                await next(context).ConfigureAwait(false);
+                await this.next(context).ConfigureAwait(false);
                 return;
             }
 
@@ -45,7 +45,7 @@ internal sealed class UserSessionValidationMiddleware
                 return;
             }
 
-            logger.LogDebug("Validating active session for user {UserId} on path {Path}", identifier, context.Request.Path);
+            this.logger.LogDebug("Validating active session for user {UserId} on path {Path}", identifier, context.Request.Path);
 
             // Finally, check whether the user has an active session.
             var activeSession = await userSessionTokenRepository.GetActiveSessionAsync(userAccountId, context.RequestAborted).ConfigureAwait(false);
@@ -53,14 +53,14 @@ internal sealed class UserSessionValidationMiddleware
             // If they don't, we can assume they're not authorized to make the requset because either the JWT has expired or they've logged out.
             if (activeSession == null)
             {
-                logger.LogWarning("No active session found for user {UserId}. Returning 401. Path: {Path}", identifier, context.Request.Path);
+                this.logger.LogWarning("No active session found for user {UserId}. Returning 401. Path: {Path}", identifier, context.Request.Path);
                 context.Response.StatusCode = StatusCodes.Status401Unauthorized;
                 return;
             }
 
-            logger.LogDebug("Active session confirmed for user {UserId}. Continuing request pipeline.", identifier);
+            this.logger.LogDebug("Active session confirmed for user {UserId}. Continuing request pipeline.", identifier);
         }
 
-        await next(context).ConfigureAwait(false);
+        await this.next(context).ConfigureAwait(false);
     }
 }

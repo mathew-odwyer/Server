@@ -14,20 +14,20 @@ public sealed class RegisterUserRequestValidator : AbstractValidator<RegisterUse
     /// </summary>
     public RegisterUserRequestValidator()
     {
-        RuleFor(x => x.EmailAddress)
+        this.RuleFor(x => x.EmailAddress)
             .NotEmpty()
             .WithMessage("Email address must not be empty.")
             .EmailAddress(EmailValidationMode.AspNetCoreCompatible)
             .WithMessage("Email address must be a valid format.")
             .OverridePropertyName("Email Address");
 
-        RuleFor(x => x.Username)
+        this.RuleFor(x => x.Username)
             .NotNull()
             .WithMessage("Username must not be null.")
             .SetValidator(new UsernameValidator())
             .OverridePropertyName("Username");
 
-        RuleFor(x => x.Password)
+        this.RuleFor(x => x.Password)
             .NotNull()
             .WithMessage("Password must not be null.")
             .SetValidator(new PasswordValidator())

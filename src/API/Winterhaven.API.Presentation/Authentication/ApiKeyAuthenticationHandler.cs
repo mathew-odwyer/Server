@@ -23,7 +23,7 @@ internal sealed class ApiKeyAuthenticationHandler : AuthenticationHandler<Authen
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         // If there's no API Key, try authenticating with the next scheme (JWT).
-        if (!Request.Headers.TryGetValue("X-API-KEY", out var key) || string.IsNullOrWhiteSpace(key) || key != apiOptions.Value.Key)
+        if (!this.Request.Headers.TryGetValue("X-API-KEY", out var key) || string.IsNullOrWhiteSpace(key) || key != this.apiOptions.Value.Key)
         {
             return Task.FromResult(AuthenticateResult.NoResult());
         }
@@ -35,7 +35,7 @@ internal sealed class ApiKeyAuthenticationHandler : AuthenticationHandler<Authen
 
         var identity = new ClaimsIdentity(claims, nameof(ApiKeyAuthenticationHandler));
         var principal = new ClaimsPrincipal(identity);
-        var ticket = new AuthenticationTicket(principal, Scheme.Name);
+        var ticket = new AuthenticationTicket(principal, this.Scheme.Name);
 
         // From here, if the server attempts to make a call to a MediatR request handler on behalf of a user that is [Authorize] it will fail However, this will give the server authority to make requests for things like fetching maps, NPC data, etc.
         return Task.FromResult(AuthenticateResult.Success(ticket));

@@ -12,12 +12,12 @@ public sealed class LoginUserRequestValidator : AbstractValidator<LoginUserReque
     /// </summary>
     public LoginUserRequestValidator()
     {
-        RuleFor(x => x.Username)
+        this.RuleFor(x => x.Username)
             .NotEmpty()
             .WithMessage("Username must not be empty.")
             .OverridePropertyName("Username");
 
-        RuleFor(x => x.Password)
+        this.RuleFor(x => x.Password)
             .NotEmpty()
             .WithMessage("Password must not be empty.")
             .OverridePropertyName("Password");

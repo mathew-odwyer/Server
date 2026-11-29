@@ -29,7 +29,7 @@ public sealed class PerformanceBehaviour<TRequest, TResponse> : IPipelineBehavio
     public PerformanceBehaviour(ILogger<PerformanceBehaviour<TRequest, TResponse>> logger)
     {
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        watch = new Stopwatch();
+        this.watch = new Stopwatch();
     }
 
     /// <summary>
@@ -46,16 +46,16 @@ public sealed class PerformanceBehaviour<TRequest, TResponse> : IPipelineBehavio
     {
         ArgumentNullException.ThrowIfNull(next);
 
-        watch.Start();
+        this.watch.Start();
         var response = await next(cancellationToken).ConfigureAwait(false);
-        watch.Stop();
+        this.watch.Stop();
 
         const long waitMs = 1000;
-        long elapsed = watch.ElapsedMilliseconds;
+        long elapsed = this.watch.ElapsedMilliseconds;
 
         if (elapsed >= waitMs)
         {
-            logger.LogWarning("Long Running Request: '{Name}': ({Elapsed} milliseconds)", typeof(TRequest).Name, elapsed);
+            this.logger.LogWarning("Long Running Request: '{Name}': ({Elapsed} milliseconds)", typeof(TRequest).Name, elapsed);
         }
 
         return response;

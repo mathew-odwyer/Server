@@ -10,7 +10,7 @@ public sealed class RefreshTokenRequestValidator : AbstractValidator<RefreshToke
     /// <summary>
     ///   Initializes a new instance of the <see cref="RefreshTokenRequestValidator"/> class.
     /// </summary>
-    public RefreshTokenRequestValidator() => RuleFor(request => request.RefreshToken)
+    public RefreshTokenRequestValidator() => this.RuleFor(request => request.RefreshToken)
             .NotEmpty()
             .WithMessage("Refresh token must not be empty.")
             .OverridePropertyName("Refresh Token");
