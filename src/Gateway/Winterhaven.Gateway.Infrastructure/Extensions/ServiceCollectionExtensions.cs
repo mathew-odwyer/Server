@@ -12,6 +12,7 @@ using Winterhaven.Gateway.Core.Application.Services.Users;
 using Winterhaven.Gateway.Infrastructure.Options.Client;
 using Winterhaven.Gateway.Infrastructure.Pipeline.Factories;
 using Winterhaven.Gateway.Infrastructure.Pipeline.Handlers;
+using Winterhaven.Gateway.Infrastructure.Serialization;
 using Winterhaven.Gateway.Infrastructure.Services.Chat;
 using Winterhaven.Gateway.Infrastructure.Services.Users;
 
@@ -65,7 +66,7 @@ public static class ServiceCollectionExtensions
         services.AddRefitGeneratedClient<TClient>(x => new RefitSettings()
         {
             ExceptionFactory = x.GetRequiredService<ApiExceptionFactory>().CreateAsync,
-        })
+        }.UseJsonContext(GatewayJsonSerializerContext.Default))
         .ConfigureHttpClient((provider, client) =>
         {
             var settings = provider.GetRequiredService<IOptions<ClientOptions>>();
