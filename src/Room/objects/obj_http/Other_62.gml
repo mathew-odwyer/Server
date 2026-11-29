@@ -58,7 +58,7 @@ if (!is_undefined(signal) && signal.get_aborted())
 	_logger.log(log_type.debug, $"HTTP Asynchronous operation has been aborted: {signal.get_reason()}");
 	reject(signal.get_reason());
 }
-else if (status == 0 && http_status >= 200 && http_status <= 299)
+else if ((status == 0) && (http_status >= 200) && (http_status <= 299))
 {
 	// Success
 	resolve(data);

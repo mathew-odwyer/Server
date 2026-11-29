@@ -1,4 +1,6 @@
-// TODO: Unit tests
+/// @description Handles the "user.logged_out" event from the NATS server.
+///              This event is triggered when a user logs out of the system.
+/// @param {Struct} event The event data containing user information.
 function user_logged_out_event_handler(event)
 {
     /// @type {Struct.Logger}

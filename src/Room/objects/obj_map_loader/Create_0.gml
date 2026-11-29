@@ -22,8 +22,6 @@ _map_client
 	{
 		map_data = response.data;
 		map_load_map(response.data);
-
-		layer_set_visible("Collisions", debug_mode || os_type != os_linux);
 		
 		_logger.log(log_type.information, $"Loaded map: '{response.name}'");
 	}))

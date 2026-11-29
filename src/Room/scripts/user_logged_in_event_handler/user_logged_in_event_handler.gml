@@ -1,4 +1,6 @@
-// TODO: Unit tests
+/// @description Handles the "user.logged_in" event from the NATS server.
+///              This event is triggered when a user successfully logs in to the system.
+/// @param {Struct} event The event data containing user information.
 function user_logged_in_event_handler(event)
 {
     /// @type {Struct.Logger}
