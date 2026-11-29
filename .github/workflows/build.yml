@@ -48,14 +48,14 @@ jobs:
     
       - name: Setup
         id: igor
-        uses: bscotch/igor-setup@v1.3.0
+        uses: bscotch/igor-setup@v1.4.2
         with:
           cache: true # Cache the runtime for subsequent builds.
           access-key: ${{secrets.ACCESS_KEY}} # https://gamemaker.io/account/access-keys
           target-yyp: ${{ github.workspace }}/src/Room/Room.yyp
 
       - name: Build
-        uses: bscotch/igor-build@v1.3.2
+        uses: bscotch/igor-build@v1.3.3
         with:
           yyc: false # Compile using VM instead of YYC.
           yyp-path: ${{ github.workspace }}/src/Room/Room.yyp
