@@ -25,7 +25,7 @@ function NatsClientProtocol(send, options = {}) constructor
 	
 	/// @description Subscribes to a subject and registers a callback to handle incoming messages.
 	/// @param {String} subject The subject to subscribe to.
-	/// @param {Function} callback The callback function to invoke when a message arrives on the subject. Callback receives (payload, reply_to).
+	/// @param {Function} callback The callback function to invoke when a message arrives on the subject. Callback receives (payload, reply_to); a returned value is sent when reply_to is provided.
 	subscribe = function(subject, callback)
 	{
 		_logger.log(log_type.trace, $"Subscribing to: '{subject}'");
@@ -134,15 +134,96 @@ function NatsClientProtocol(send, options = {}) constructor
 		_send($"PONG{_terminator}");
 	}
 
+	/// @description Handles an exception thrown while processing an incoming MSG command.
+	/// @param {String} reply_to The reply subject, if the message is a request.
+	/// @param {Struct} ex The exception thrown by the handler.
+	_handle_msg_exception = function(reply_to, ex)
+	{
+		var is_client_error = is_instanceof(ex, ValidationError) ||
+                              is_instanceof(ex, AuthorizationError) ||
+                              is_instanceof(ex, TimeoutError);
+
+		var error_code = int64(500);
+
+		if (is_client_error)
+		{
+			error_code = int64(ex[$ "code"] ?? 500);
+		}
+
+		if (reply_to != "")
+		{
+			if (!is_client_error)
+			{
+				_logger.log(log_type.error, $"Error handling NATS message: {ex}");
+			}
+
+			var error_payload = {
+				error: {
+                    code: error_code,
+					message: is_client_error ? ex.message : "An unexpected error occurred. Please try again later.",
+				},
+			};
+			var serialized_payload = json_stringify(error_payload);
+			var size = string_byte_length(serialized_payload);
+			var result = _send($"PUB {reply_to} {size}{_terminator}{serialized_payload}{_terminator}");
+
+			if (!result)
+			{
+				_logger.log(log_type.error, $"Failed to reply to NATS request on: '{reply_to}'");
+			}
+
+			return;
+		}
+
+		_logger.log(log_type.error, $"Error handling NATS message: {ex}");
+		throw new NatsError($"Error handling NATS message.", ex);
+	}
+
+	/// @description Sends a handler response, waiting for promises when handling a request.
+	/// @param {String} reply_to The reply subject, if the message is a request.
+	/// @param {Any} response The value or promise returned by the handler.
+	_handle_msg_response = function(reply_to, response)
+	{
+		if (reply_to == "")
+		{
+			return;
+		}
+
+		if (is_instanceof(response, __Promise))
+		{
+			response
+				.next(method({reply_to, publish}, function(value)
+				{
+					if (!is_undefined(value))
+					{
+						publish(reply_to, value);
+					}
+				}))
+				.fail(method({_handle_msg_exception, reply_to}, function(ex)
+				{
+					_handle_msg_exception(reply_to, ex);
+				}));
+
+			return;
+		}
+
+		if (!is_undefined(response))
+		{
+			publish(reply_to, response);
+		}
+	}
+
 	/// @description Handles an incoming MSG command by routing to the appropriate subscriber callback.
 	/// @param {Array<String>} parameters The MSG command parameters parsed from the server message.
 	/// @param {String} body The message body/payload.
 	_handle_msg_command = function(parameters, body)
 	{
+		var reply_to = "";
+
 		try
 		{
 			var subject = parameters[1];
-			var reply_to = array_length(parameters) > 3 ? parameters[3] : "";
+			reply_to = array_length(parameters) > 3 ? parameters[3] : "";
 			var handler = _command_to_handler_map[$ subject];
 
 			if (is_undefined(handler))
@@ -151,12 +232,12 @@ function NatsClientProtocol(send, options = {}) constructor
 				return;
 			}
 			
-			handler(json_parse(body), reply_to);
+			var response = handler(json_parse(body), reply_to);
+			_handle_msg_response(reply_to, response);
 		}
 		catch (ex)
 		{
-			_logger.log(log_type.error, $"Error handling NATS message: {ex}");
-			throw new NatsError($"Error handling NATS message.", ex);
+			_handle_msg_exception(reply_to, ex);
 		}
 	}
 }
