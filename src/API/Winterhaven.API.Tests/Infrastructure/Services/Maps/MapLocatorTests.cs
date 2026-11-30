@@ -25,19 +25,25 @@ internal sealed class MapLocatorTests
     private IOptions<MapStorageOptions> options;
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenFileSystemIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenFileSystemIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new MapLocator(logger, null, options));
+        Assert.Throws<ArgumentNullException>(() => new MapLocator(this.logger, null, this.options));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new MapLocator(null, fileSystem, options));
+        Assert.Throws<ArgumentNullException>(() => new MapLocator(null, this.fileSystem, this.options));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenOptionsIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenOptionsIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new MapLocator(logger, fileSystem, null));
+        Assert.Throws<ArgumentNullException>(() => new MapLocator(this.logger, this.fileSystem, null));
+    }
 
     [Test]
     public async Task LocateMapDataAsyncShouldInvokeFileExistsOnceWhenFileExistsAndHasContent()
@@ -45,16 +51,16 @@ internal sealed class MapLocatorTests
         // Arrange
         const string name = "testmap";
         const string expectedData = "data";
-        string fullPath = Path.Combine(options.Value.BasePath, $"{name}.tmx");
+        string fullPath = Path.Combine(this.options.Value.BasePath, $"{name}.tmx");
 
-        fileSystem.File.Exists(fullPath).Returns(true);
-        fileSystem.File.ReadAllTextAsync(fullPath, Arg.Any<CancellationToken>()).Returns(expectedData);
+        this.fileSystem.File.Exists(fullPath).Returns(true);
+        this.fileSystem.File.ReadAllTextAsync(fullPath, Arg.Any<CancellationToken>()).Returns(expectedData);
 
         // Act
-        await locator.LocateMapDataAsync(name, default).ConfigureAwait(false);
+        await this.locator.LocateMapDataAsync(name, default).ConfigureAwait(false);
 
         // Assert
-        fileSystem.File.Received(1).Exists(fullPath);
+        this.fileSystem.File.Received(1).Exists(fullPath);
     }
 
     [Test]
@@ -62,22 +68,22 @@ internal sealed class MapLocatorTests
     {
         // Arrange
         const string name = "testmap";
-        string expectedPath = Path.Combine(options.Value.BasePath, $"{name}.tmx");
+        string expectedPath = Path.Combine(this.options.Value.BasePath, $"{name}.tmx");
 
-        fileSystem.File.Exists(expectedPath).Returns(true);
-        fileSystem.File.ReadAllTextAsync(expectedPath, Arg.Any<CancellationToken>()).Returns("data");
+        this.fileSystem.File.Exists(expectedPath).Returns(true);
+        this.fileSystem.File.ReadAllTextAsync(expectedPath, Arg.Any<CancellationToken>()).Returns("data");
 
         // Act
         try
         {
-            await locator.LocateMapDataAsync(name, default).ConfigureAwait(false);
+            await this.locator.LocateMapDataAsync(name, default).ConfigureAwait(false);
         }
         catch (InvalidOperationException)
         {
         }
 
         // Assert
-        fileSystem.File.Received(1).Exists(expectedPath);
+        this.fileSystem.File.Received(1).Exists(expectedPath);
     }
 
     [Test]
@@ -86,15 +92,15 @@ internal sealed class MapLocatorTests
         // Arrange
         const string name = "testmap";
         // For support for both windows and linux (helpful when debugging on windows instead of linux docker container)
-        string expectedPath = Path.Combine(options.Value.BasePath, $"{name.ToLowerInvariant()}.tmx");
-        fileSystem.File.Exists(expectedPath).Returns(true);
-        fileSystem.File.ReadAllTextAsync(expectedPath, Arg.Any<CancellationToken>()).Returns("data");
+        string expectedPath = Path.Combine(this.options.Value.BasePath, $"{name.ToLowerInvariant()}.tmx");
+        this.fileSystem.File.Exists(expectedPath).Returns(true);
+        this.fileSystem.File.ReadAllTextAsync(expectedPath, Arg.Any<CancellationToken>()).Returns("data");
 
         // Act
-        await locator.LocateMapDataAsync(name, default).ConfigureAwait(false);
+        await this.locator.LocateMapDataAsync(name, default).ConfigureAwait(false);
 
         // Assert
-        fileSystem.File.Received(1).Exists(expectedPath);
+        this.fileSystem.File.Received(1).Exists(expectedPath);
     }
 
     [Test]
@@ -102,16 +108,16 @@ internal sealed class MapLocatorTests
     {
         // Arrange
         const string name = "testmap";
-        string fullPath = Path.Combine(options.Value.BasePath, $"{name}.tmx");
+        string fullPath = Path.Combine(this.options.Value.BasePath, $"{name}.tmx");
 
-        fileSystem.File.Exists(fullPath).Returns(true);
-        fileSystem.File.ReadAllTextAsync(fullPath, Arg.Any<CancellationToken>()).Returns("data");
+        this.fileSystem.File.Exists(fullPath).Returns(true);
+        this.fileSystem.File.ReadAllTextAsync(fullPath, Arg.Any<CancellationToken>()).Returns("data");
 
         // Act
-        await locator.LocateMapDataAsync(name, default).ConfigureAwait(false);
+        await this.locator.LocateMapDataAsync(name, default).ConfigureAwait(false);
 
         // Assert
-        await fileSystem.File.Received(1).ReadAllTextAsync(fullPath, Arg.Any<CancellationToken>()).ConfigureAwait(false);
+        await this.fileSystem.File.Received(1).ReadAllTextAsync(fullPath, Arg.Any<CancellationToken>()).ConfigureAwait(false);
     }
 
     [Test]
@@ -121,34 +127,34 @@ internal sealed class MapLocatorTests
         const string name = "testmap";
 
         // For support for both windows and linux (helpful when debugging on windows instead of linux docker container)
-        string expectedPath = Path.Combine(options.Value.BasePath, $"{name.ToLowerInvariant()}.tmx");
-        fileSystem.File.Exists(expectedPath).Returns(true);
-        fileSystem.File.ReadAllTextAsync(expectedPath, Arg.Any<CancellationToken>()).Returns("data");
+        string expectedPath = Path.Combine(this.options.Value.BasePath, $"{name.ToLowerInvariant()}.tmx");
+        this.fileSystem.File.Exists(expectedPath).Returns(true);
+        this.fileSystem.File.ReadAllTextAsync(expectedPath, Arg.Any<CancellationToken>()).Returns("data");
 
         // Act
-        await locator.LocateMapDataAsync(name, default).ConfigureAwait(false);
+        await this.locator.LocateMapDataAsync(name, default).ConfigureAwait(false);
 
         // Assert
-        await fileSystem.File.Received(1).ReadAllTextAsync(expectedPath, Arg.Any<CancellationToken>()).ConfigureAwait(false);
+        await this.fileSystem.File.Received(1).ReadAllTextAsync(expectedPath, Arg.Any<CancellationToken>()).ConfigureAwait(false);
     }
 
     [Test]
     public async Task LocateMapDataAsyncShouldNotInvokeReadAllTextAsyncWhenFileDoesNotExist()
     {
         // Arrange
-        fileSystem.File.Exists(Arg.Any<string>()).Returns(false);
+        this.fileSystem.File.Exists(Arg.Any<string>()).Returns(false);
 
         // Act
         try
         {
-            await locator.LocateMapDataAsync("testmap", default).ConfigureAwait(false);
+            await this.locator.LocateMapDataAsync("testmap", default).ConfigureAwait(false);
         }
         catch (ResourceNotFoundException)
         {
         }
 
         // Assert
-        await fileSystem.File.DidNotReceive().ReadAllTextAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).ConfigureAwait(false);
+        await this.fileSystem.File.DidNotReceive().ReadAllTextAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).ConfigureAwait(false);
     }
 
     [Test]
@@ -157,13 +163,13 @@ internal sealed class MapLocatorTests
         // Arrange
         const string name = "testmap";
         const string expectedData = "data";
-        string fullPath = Path.Combine(options.Value.BasePath, $"{name}.tmx");
+        string fullPath = Path.Combine(this.options.Value.BasePath, $"{name}.tmx");
 
-        fileSystem.File.Exists(fullPath).Returns(true);
-        fileSystem.File.ReadAllTextAsync(fullPath, Arg.Any<CancellationToken>()).Returns(expectedData);
+        this.fileSystem.File.Exists(fullPath).Returns(true);
+        this.fileSystem.File.ReadAllTextAsync(fullPath, Arg.Any<CancellationToken>()).Returns(expectedData);
 
         // Act
-        var result = await locator.LocateMapDataAsync(name, default).ConfigureAwait(false);
+        var result = await this.locator.LocateMapDataAsync(name, default).ConfigureAwait(false);
 
         // Assert
         Assert.That(result.Data, Is.EqualTo(expectedData));
@@ -175,83 +181,95 @@ internal sealed class MapLocatorTests
         // Arrange
         const string name = "testmap";
         const string expectedData = "data";
-        string fullPath = Path.Combine(options.Value.BasePath, $"{name}.tmx");
+        string fullPath = Path.Combine(this.options.Value.BasePath, $"{name}.tmx");
 
-        fileSystem.File.Exists(fullPath).Returns(true);
-        fileSystem.File.ReadAllTextAsync(fullPath, Arg.Any<CancellationToken>()).Returns(expectedData);
+        this.fileSystem.File.Exists(fullPath).Returns(true);
+        this.fileSystem.File.ReadAllTextAsync(fullPath, Arg.Any<CancellationToken>()).Returns(expectedData);
 
         // Act
-        var result = await locator.LocateMapDataAsync(name, default).ConfigureAwait(false);
+        var result = await this.locator.LocateMapDataAsync(name, default).ConfigureAwait(false);
 
         // Assert
         Assert.That(result.Name, Is.EqualTo("TESTMAP"));
     }
 
     [Test]
-    public void LocateMapDataAsyncShouldThrowArgumentExceptionWhenNameIsEmpty() =>
-        // Act and assert
-        Assert.ThrowsAsync<ArgumentException>(() => locator.LocateMapDataAsync(string.Empty, default));
-
-    [Test]
-    public void LocateMapDataAsyncShouldThrowArgumentExceptionWhenNameIsWhitespace() =>
-        // Act and assert
-        Assert.ThrowsAsync<ArgumentException>(() => locator.LocateMapDataAsync("   ", default));
-
-    [Test]
-    public void LocateMapDataAsyncShouldThrowArgumentNullExceptionWhenNameIsNull() =>
-        // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => locator.LocateMapDataAsync(null, default));
-
-    [Test]
-    public void LocateMapDataAsyncShouldThrowInvalidOperationExceptionWhenFileIsEmpty()
+    public async Task LocateMapDataAsyncShouldThrowArgumentExceptionWhenNameIsEmpty()
     {
-        // Arrange
-        const string name = "testmap";
-        string expectedPath = Path.Combine(options.Value.BasePath, $"{name}.tmx");
-
-        fileSystem.File.Exists(expectedPath).Returns(true);
-        fileSystem.File.ReadAllTextAsync(expectedPath, Arg.Any<CancellationToken>()).Returns("");
-
+        await
         // Act and assert
-        Assert.ThrowsAsync<InvalidOperationException>(() => locator.LocateMapDataAsync(name, default));
+        Assert.ThrowsAsync<ArgumentException>(() => this.locator.LocateMapDataAsync(string.Empty, default));
     }
 
     [Test]
-    public void LocateMapDataAsyncShouldThrowInvalidOperationExceptionWhenFileIsWhiteSpace()
+    public async Task LocateMapDataAsyncShouldThrowArgumentExceptionWhenNameIsWhitespace()
     {
-        // Arrange
-        const string name = "testmap";
-        string expectedPath = Path.Combine(options.Value.BasePath, $"{name}.tmx");
-
-        fileSystem.File.Exists(expectedPath).Returns(true);
-        fileSystem.File.ReadAllTextAsync(expectedPath, Arg.Any<CancellationToken>()).Returns(" \r\n\t");
-
+        await
         // Act and assert
-        Assert.ThrowsAsync<InvalidOperationException>(() => locator.LocateMapDataAsync(name, default));
+        Assert.ThrowsAsync<ArgumentException>(() => this.locator.LocateMapDataAsync("   ", default));
     }
 
     [Test]
-    public void LocateMapDataAsyncShouldThrowResourceNotFoundExceptionWhenFileDoesNotExist()
+    public async Task LocateMapDataAsyncShouldThrowArgumentNullExceptionWhenNameIsNull()
+    {
+        await
+        // Act and assert
+        Assert.ThrowsAsync<ArgumentNullException>(() => this.locator.LocateMapDataAsync(null, default));
+    }
+
+    [Test]
+    public async Task LocateMapDataAsyncShouldThrowInvalidOperationExceptionWhenFileIsEmpty()
     {
         // Arrange
-        fileSystem.File.Exists(Arg.Any<string>()).Returns(false);
+        const string name = "testmap";
+        string expectedPath = Path.Combine(this.options.Value.BasePath, $"{name}.tmx");
 
-        // Act and assert
-        Assert.ThrowsAsync<ResourceNotFoundException>(() => locator.LocateMapDataAsync("testmap", default));
+        this.fileSystem.File.Exists(expectedPath).Returns(true);
+        this.fileSystem.File.ReadAllTextAsync(expectedPath, Arg.Any<CancellationToken>()).Returns("");
+        await
+
+                // Act and assert
+                Assert.ThrowsAsync<InvalidOperationException>(() => this.locator.LocateMapDataAsync(name, default));
+    }
+
+    [Test]
+    public async Task LocateMapDataAsyncShouldThrowInvalidOperationExceptionWhenFileIsWhiteSpace()
+    {
+        // Arrange
+        const string name = "testmap";
+        string expectedPath = Path.Combine(this.options.Value.BasePath, $"{name}.tmx");
+
+        this.fileSystem.File.Exists(expectedPath).Returns(true);
+        this.fileSystem.File.ReadAllTextAsync(expectedPath, Arg.Any<CancellationToken>()).Returns(" \r\n\t");
+        await
+
+                // Act and assert
+                Assert.ThrowsAsync<InvalidOperationException>(() => this.locator.LocateMapDataAsync(name, default));
+    }
+
+    [Test]
+    public async Task LocateMapDataAsyncShouldThrowResourceNotFoundExceptionWhenFileDoesNotExist()
+    {
+        // Arrange
+        this.fileSystem.File.Exists(Arg.Any<string>()).Returns(false);
+        await
+
+                // Act and assert
+                Assert.ThrowsAsync<ResourceNotFoundException>(() => this.locator.LocateMapDataAsync("testmap", default));
     }
 
     [SetUp]
     public void Setup()
     {
-        logger = Substitute.For<ILogger<MapLocator>>();
-        fileSystem = Substitute.For<IFileSystem>();
-        options = Substitute.For<IOptions<MapStorageOptions>>();
+        this.logger = Substitute.For<ILogger<MapLocator>>();
+        this.fileSystem = Substitute.For<IFileSystem>();
+        this.options = Substitute.For<IOptions<MapStorageOptions>>();
 
-        options.Value.Returns(new MapStorageOptions()
+        this.options.Value.Returns(new MapStorageOptions()
         {
             BasePath = "/maps",
         });
 
-        locator = new MapLocator(logger, fileSystem, options);
+        this.locator = new MapLocator(this.logger, this.fileSystem, this.options);
     }
 }

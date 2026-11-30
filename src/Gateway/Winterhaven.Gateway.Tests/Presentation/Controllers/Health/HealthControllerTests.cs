@@ -14,20 +14,24 @@ internal sealed class HealthControllerTests
     private FakeTimeProvider timeProvider;
 
     [Test]
-    public void ConstructorShouldNotThrowExceptionWhenInvoked() =>
+    public void ConstructorShouldNotThrowExceptionWhenInvoked()
+    {
         // Act and assert.
-        Assert.DoesNotThrow(() => new HealthController(timeProvider));
+        Assert.DoesNotThrow(() => new HealthController(this.timeProvider));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenTimeProviderIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenTimeProviderIsNull()
+    {
         // Act and assert
         Assert.Throws<ArgumentNullException>(() => new HealthController(null));
+    }
 
     [Test]
     public void GetShouldNotReturnNullWhenIinvoked()
     {
         // Act
-        var result = controller.Get();
+        var result = this.controller.Get();
 
         // Assert
         Assert.That(result, Is.Not.Null);
@@ -37,7 +41,7 @@ internal sealed class HealthControllerTests
     public void GetShouldReturnHealthinessWhenInvoked()
     {
         // Act
-        var result = controller.Get() as OkObjectResult;
+        var result = this.controller.Get() as OkObjectResult;
 
         // Assert
         dynamic content = result.Value;
@@ -50,7 +54,7 @@ internal sealed class HealthControllerTests
     public void GetShouldReturnOkObjectResultWhenInvoked()
     {
         // Act
-        var result = controller.Get();
+        var result = this.controller.Get();
 
         // Assert
         Assert.That(result, Is.TypeOf<OkObjectResult>());
@@ -60,22 +64,22 @@ internal sealed class HealthControllerTests
     public void GetShouldReturnTimeStampWhenInvoked()
     {
         // Arrange
-        timeProvider.SetUtcNow(DateTime.UtcNow);
+        this.timeProvider.SetUtcNow(DateTime.UtcNow);
 
         // Act
-        var result = controller.Get() as OkObjectResult;
+        var result = this.controller.Get() as OkObjectResult;
 
         // Assert
         dynamic content = result.Value;
 
         Assert.That(content.TimeStamp, Is.TypeOf<DateTimeOffset>());
-        Assert.That(content.TimeStamp, Is.EqualTo(timeProvider.GetUtcNow()));
+        Assert.That(content.TimeStamp, Is.EqualTo(this.timeProvider.GetUtcNow()));
     }
 
     [SetUp]
     public void Setup()
     {
-        timeProvider = new FakeTimeProvider();
-        controller = new HealthController(timeProvider);
+        this.timeProvider = new FakeTimeProvider();
+        this.controller = new HealthController(this.timeProvider);
     }
 }

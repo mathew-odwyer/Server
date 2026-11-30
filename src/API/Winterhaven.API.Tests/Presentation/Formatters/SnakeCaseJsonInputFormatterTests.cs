@@ -110,8 +110,8 @@ internal sealed class SnakeCaseJsonInputFormatterTests
         {
             // Assert
             Assert.That(result.HasError, Is.False);
-            Assert.That(((TestModel)result.Model!).FirstName, Is.EqualTo("Mat"));
-            Assert.That(((TestModel)result.Model!).LastName, Is.EqualTo("Example"));
+            Assert.That(((TestModel)result.Model).FirstName, Is.EqualTo("Mat"));
+            Assert.That(((TestModel)result.Model).LastName, Is.EqualTo("Example"));
         }
     }
 
@@ -168,20 +168,22 @@ internal sealed class SnakeCaseJsonInputFormatterTests
     }
 
     [Test]
-    public void ReadRequestBodyAsyncShouldThrowArgumentNullExceptionWhenContextIsNull()
+    public async Task ReadRequestBodyAsyncShouldThrowArgumentNullExceptionWhenContextIsNull()
     {
-        // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => this.formatter.ReadRequestBodyAsync(null, Encoding.UTF8));
+        await
+                // Act and assert
+                Assert.ThrowsAsync<ArgumentNullException>(() => this.formatter.ReadRequestBodyAsync(null, Encoding.UTF8));
     }
 
     [Test]
-    public void ReadRequestBodyAsyncShouldThrowArgumentNullExceptionWhenEncodingIsNull()
+    public async Task ReadRequestBodyAsyncShouldThrowArgumentNullExceptionWhenEncodingIsNull()
     {
         // Arrange
         var context = CreateInputFormatterContext(body: "{}", contentCaseHeader: "snake_case");
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => this.formatter.ReadRequestBodyAsync(context, null));
+                // Act and assert
+                Assert.ThrowsAsync<ArgumentNullException>(() => this.formatter.ReadRequestBodyAsync(context, null));
     }
 
     [SetUp]

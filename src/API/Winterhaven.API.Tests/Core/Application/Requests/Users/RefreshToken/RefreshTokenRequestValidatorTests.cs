@@ -10,7 +10,10 @@ internal sealed class RefreshTokenRequestValidatorTests
     private RefreshTokenRequestValidator validator;
 
     [SetUp]
-    public void Setup() => validator = new RefreshTokenRequestValidator();
+    public void Setup()
+    {
+        this.validator = new RefreshTokenRequestValidator();
+    }
 
     [TestCase(null)]
     [TestCase("")]
@@ -22,7 +25,7 @@ internal sealed class RefreshTokenRequestValidatorTests
             RefreshToken: refreshToken);
 
         // Act
-        var result = validator.TestValidate(request);
+        var result = this.validator.TestValidate(request);
 
         // Assert
         result.ShouldHaveValidationErrorFor("Refresh Token");
@@ -36,7 +39,7 @@ internal sealed class RefreshTokenRequestValidatorTests
             RefreshToken: "RefreshToken");
 
         // Act
-        var result = validator.TestValidate(request);
+        var result = this.validator.TestValidate(request);
 
         // Assert
         result.ShouldNotHaveValidationErrorFor("Refresh Token");

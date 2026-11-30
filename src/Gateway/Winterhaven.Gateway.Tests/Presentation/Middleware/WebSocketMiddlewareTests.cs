@@ -25,23 +25,27 @@ internal sealed class WebSocketMiddlewareTests
     private ClientWebSocket webSocket;
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new WebSocketMiddleware(null, requestDelegate));
+        Assert.Throws<ArgumentNullException>(() => new WebSocketMiddleware(null, this.requestDelegate));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenNextIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenNextIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new WebSocketMiddleware(logger, null));
+        Assert.Throws<ArgumentNullException>(() => new WebSocketMiddleware(this.logger, null));
+    }
 
     [Test]
     public async Task InvokeAsyncShouldCloseSocketWhenSessionCompletesNormally()
     {
         var (context, socket) = BuildWebSocketHttpContext();
-        rpcSession.RunAsync(Arg.Any<WebSocket>(), Arg.Any<CancellationToken>())
+        this.rpcSession.RunAsync(Arg.Any<WebSocket>(), Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
 
-        await middleware.InvokeAsync(context, rpcSession).ConfigureAwait(false);
+        await this.middleware.InvokeAsync(context, this.rpcSession).ConfigureAwait(false);
 
         await socket.Received(1)
             .CloseAsync(WebSocketCloseStatus.NormalClosure, "Session Ended", CancellationToken.None)
@@ -54,11 +58,11 @@ internal sealed class WebSocketMiddlewareTests
         // Arrange
         var (context, socket) = BuildWebSocketHttpContext(socketState: WebSocketState.CloseReceived);
 
-        rpcSession.RunAsync(Arg.Any<WebSocket>(), Arg.Any<CancellationToken>())
+        this.rpcSession.RunAsync(Arg.Any<WebSocket>(), Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
 
         // Act
-        await middleware.InvokeAsync(context, rpcSession).ConfigureAwait(false);
+        await this.middleware.InvokeAsync(context, this.rpcSession).ConfigureAwait(false);
 
         // Assert
         await socket.Received(1)
@@ -74,7 +78,7 @@ internal sealed class WebSocketMiddlewareTests
         var httpContext = new DefaultHttpContext();
 
         var middleware = new WebSocketMiddleware(
-            logger: logger,
+            logger: this.logger,
             next: _ =>
             {
                 isCalled = true;
@@ -82,7 +86,7 @@ internal sealed class WebSocketMiddlewareTests
             });
 
         // Act
-        await middleware.InvokeAsync(httpContext, rpcSession).ConfigureAwait(false);
+        await middleware.InvokeAsync(httpContext, this.rpcSession).ConfigureAwait(false);
 
         // Assert
         Assert.That(isCalled, Is.True);
@@ -94,11 +98,11 @@ internal sealed class WebSocketMiddlewareTests
         // Arrange
         var (context, socket) = BuildWebSocketHttpContext(socketState: WebSocketState.Aborted);
 
-        rpcSession.RunAsync(Arg.Any<WebSocket>(), Arg.Any<CancellationToken>())
+        this.rpcSession.RunAsync(Arg.Any<WebSocket>(), Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
 
         // Act
-        await middleware.InvokeAsync(context, rpcSession).ConfigureAwait(false);
+        await this.middleware.InvokeAsync(context, this.rpcSession).ConfigureAwait(false);
 
         // Assert
         await socket.DidNotReceive()
@@ -116,7 +120,7 @@ internal sealed class WebSocketMiddlewareTests
         httpContext.Request.Path = "/ws";
 
         var middleware = new WebSocketMiddleware(
-            logger: logger,
+            logger: this.logger,
             next: _ =>
             {
                 isCalled = true;
@@ -124,7 +128,7 @@ internal sealed class WebSocketMiddlewareTests
             });
 
         // Act
-        await middleware.InvokeAsync(httpContext, rpcSession).ConfigureAwait(false);
+        await middleware.InvokeAsync(httpContext, this.rpcSession).ConfigureAwait(false);
 
         // Assert
         Assert.That(isCalled, Is.False);
@@ -136,12 +140,11 @@ internal sealed class WebSocketMiddlewareTests
         var cts = new CancellationTokenSource();
         var (context, _) = BuildWebSocketHttpContext(requestAborted: cts.Token);
 
-        rpcSession.RunAsync(Arg.Any<WebSocket>(), Arg.Any<CancellationToken>())
+        this.rpcSession.RunAsync(Arg.Any<WebSocket>(), Arg.Any<CancellationToken>())
             .Returns(_ => throw new OperationCanceledException(cts.Token));
 
         await cts.CancelAsync().ConfigureAwait(false);
-
-        Assert.DoesNotThrowAsync(() => middleware.InvokeAsync(context, rpcSession));
+        await Assert.DoesNotThrowAsync(() => this.middleware.InvokeAsync(context, this.rpcSession));
         cts.Dispose();
     }
 
@@ -150,14 +153,14 @@ internal sealed class WebSocketMiddlewareTests
     {
         // Arrange
         var (context, socket) = BuildWebSocketHttpContext();
-        rpcSession.RunAsync(Arg.Any<WebSocket>(), Arg.Any<CancellationToken>())
+        this.rpcSession.RunAsync(Arg.Any<WebSocket>(), Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
 
         // Act
-        await middleware.InvokeAsync(context, rpcSession).ConfigureAwait(false);
+        await this.middleware.InvokeAsync(context, this.rpcSession).ConfigureAwait(false);
 
         // Assert
-        await rpcSession.Received(1)
+        await this.rpcSession.Received(1)
             .RunAsync(socket, Arg.Any<CancellationToken>())
             .ConfigureAwait(false);
     }
@@ -169,14 +172,14 @@ internal sealed class WebSocketMiddlewareTests
         using var cts = new CancellationTokenSource();
         var (context, _) = BuildWebSocketHttpContext(requestAborted: cts.Token);
 
-        rpcSession.RunAsync(Arg.Any<WebSocket>(), Arg.Any<CancellationToken>())
+        this.rpcSession.RunAsync(Arg.Any<WebSocket>(), Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
 
         // Act
-        await middleware.InvokeAsync(context, rpcSession).ConfigureAwait(false);
+        await this.middleware.InvokeAsync(context, this.rpcSession).ConfigureAwait(false);
 
         // Assert
-        await rpcSession.Received(1)
+        await this.rpcSession.Received(1)
             .RunAsync(Arg.Any<WebSocket>(), cts.Token)
             .ConfigureAwait(false);
     }
@@ -189,59 +192,68 @@ internal sealed class WebSocketMiddlewareTests
         httpContext.Request.Path = "/ws";
 
         // Act
-        await middleware.InvokeAsync(httpContext, rpcSession).ConfigureAwait(false);
+        await this.middleware.InvokeAsync(httpContext, this.rpcSession).ConfigureAwait(false);
 
         // Assert
         Assert.That(httpContext.Response.StatusCode, Is.EqualTo(StatusCodes.Status400BadRequest));
     }
 
     [Test]
-    public void InvokeAsyncShouldRethrowOperationCanceledExceptionWhenRequestIsNotCancelled()
+    public async Task InvokeAsyncShouldRethrowOperationCanceledExceptionWhenRequestIsNotCancelled()
     {
         // Arrange
 
         //// RequestAborted is default (not cancelled), so the `when` filter will be false.
         var (context, _) = BuildWebSocketHttpContext();
 
-        rpcSession.RunAsync(Arg.Any<WebSocket>(), Arg.Any<CancellationToken>())
+        this.rpcSession.RunAsync(Arg.Any<WebSocket>(), Arg.Any<CancellationToken>())
             .Returns(_ => throw new OperationCanceledException());
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<OperationCanceledException>(() => middleware.InvokeAsync(context, rpcSession));
+                // Act and assert
+                Assert.ThrowsAsync<OperationCanceledException>(() => this.middleware.InvokeAsync(context, this.rpcSession));
     }
 
     [Test]
-    public void InvokeAsyncShouldRethrowWhenSessionThrowsUnexpectedException()
+    public async Task InvokeAsyncShouldRethrowWhenSessionThrowsUnexpectedException()
     {
         var (context, _) = BuildWebSocketHttpContext();
-        rpcSession.RunAsync(Arg.Any<WebSocket>(), Arg.Any<CancellationToken>())
+        this.rpcSession.RunAsync(Arg.Any<WebSocket>(), Arg.Any<CancellationToken>())
             .Returns(_ => throw new InvalidOperationException("Unexpected"));
-
-        Assert.ThrowsAsync<InvalidOperationException>(() => middleware.InvokeAsync(context, rpcSession));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => this.middleware.InvokeAsync(context, this.rpcSession));
     }
 
     [Test]
-    public void InvokeAsyncShouldThrowArgumentNullExceptionWhenContextIsNull() =>
+    public async Task InvokeAsyncShouldThrowArgumentNullExceptionWhenContextIsNull()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => middleware.InvokeAsync(null, rpcSession));
+        Assert.ThrowsAsync<ArgumentNullException>(() => this.middleware.InvokeAsync(null, this.rpcSession));
+    }
 
     [Test]
-    public void InvokeAsyncShouldThrowArgumentNullExceptionWhenSessionIsNUll() =>
+    public async Task InvokeAsyncShouldThrowArgumentNullExceptionWhenSessionIsNUll()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => middleware.InvokeAsync(new DefaultHttpContext(), null));
+        Assert.ThrowsAsync<ArgumentNullException>(() => this.middleware.InvokeAsync(new DefaultHttpContext(), null));
+    }
 
     [SetUp]
     public void SetUp()
     {
-        webSocket = new ClientWebSocket();
-        logger = Substitute.For<ILogger<WebSocketMiddleware>>();
-        requestDelegate = new RequestDelegate(_ => Task.CompletedTask);
-        rpcSession = Substitute.For<IWebSocketRpcSession>();
-        middleware = new WebSocketMiddleware(logger, requestDelegate);
+        this.webSocket = new ClientWebSocket();
+        this.logger = Substitute.For<ILogger<WebSocketMiddleware>>();
+        this.requestDelegate = new RequestDelegate(_ => Task.CompletedTask);
+        this.rpcSession = Substitute.For<IWebSocketRpcSession>();
+        this.middleware = new WebSocketMiddleware(this.logger, this.requestDelegate);
     }
 
     [TearDown]
-    public void TearDown() => webSocket.Dispose();
+    public void TearDown()
+    {
+        this.webSocket.Dispose();
+    }
 
     private static (HttpContext context, WebSocket socket) BuildWebSocketHttpContext(
         WebSocketState socketState = WebSocketState.Open,

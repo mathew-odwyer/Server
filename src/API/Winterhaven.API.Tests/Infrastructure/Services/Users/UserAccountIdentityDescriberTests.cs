@@ -9,15 +9,17 @@ internal sealed class UserAccountIdentityDescriberTests
     private UserAccountIdentityErrorDescriber describer;
 
     [Test]
-    public void ConstructorShouldNotThrowExceptionWhenInvoked() =>
+    public void ConstructorShouldNotThrowExceptionWhenInvoked()
+    {
         // Act and assert
         Assert.DoesNotThrow(() => new UserAccountIdentityErrorDescriber());
+    }
 
     [Test]
     public void DefaultErrorShouldReturnIdentityErrorWithExpectedValues()
     {
         // Act
-        var error = describer.DefaultError();
+        var error = this.describer.DefaultError();
 
         using (Assert.EnterMultipleScope())
         {
@@ -34,7 +36,7 @@ internal sealed class UserAccountIdentityDescriberTests
         const string email = "user@email.com";
 
         // Act
-        var error = describer.DuplicateEmail(email);
+        var error = this.describer.DuplicateEmail(email);
 
         using (Assert.EnterMultipleScope())
         {
@@ -51,7 +53,7 @@ internal sealed class UserAccountIdentityDescriberTests
         const string userName = "username";
 
         // Act
-        var error = describer.DuplicateUserName(userName);
+        var error = this.describer.DuplicateUserName(userName);
 
         using (Assert.EnterMultipleScope())
         {
@@ -68,7 +70,7 @@ internal sealed class UserAccountIdentityDescriberTests
         const string email = "invalid-email";
 
         // Act
-        var error = describer.InvalidEmail(email);
+        var error = this.describer.InvalidEmail(email);
 
         using (Assert.EnterMultipleScope())
         {
@@ -85,7 +87,7 @@ internal sealed class UserAccountIdentityDescriberTests
         const string userName = "invalid-username";
 
         // Act
-        var error = describer.InvalidUserName(userName);
+        var error = this.describer.InvalidUserName(userName);
 
         using (Assert.EnterMultipleScope())
         {
@@ -99,7 +101,7 @@ internal sealed class UserAccountIdentityDescriberTests
     public void PasswordMismatchShouldReturnIdentityErrorWithExpectedValues()
     {
         // Act
-        var error = describer.PasswordMismatch();
+        var error = this.describer.PasswordMismatch();
 
         using (Assert.EnterMultipleScope())
         {
@@ -113,7 +115,7 @@ internal sealed class UserAccountIdentityDescriberTests
     public void PasswordRequiresDigitShouldReturnIdentityErrorWithExpectedValues()
     {
         // Act
-        var error = describer.PasswordRequiresDigit();
+        var error = this.describer.PasswordRequiresDigit();
 
         using (Assert.EnterMultipleScope())
         {
@@ -127,7 +129,7 @@ internal sealed class UserAccountIdentityDescriberTests
     public void PasswordRequiresLowerShouldReturnIdentityErrorWithExpectedValues()
     {
         // Act
-        var error = describer.PasswordRequiresLower();
+        var error = this.describer.PasswordRequiresLower();
 
         using (Assert.EnterMultipleScope())
         {
@@ -141,7 +143,7 @@ internal sealed class UserAccountIdentityDescriberTests
     public void PasswordRequiresNonAlphanumericShouldReturnIdentityErrorWithExpectedValues()
     {
         // Act
-        var error = describer.PasswordRequiresNonAlphanumeric();
+        var error = this.describer.PasswordRequiresNonAlphanumeric();
 
         using (Assert.EnterMultipleScope())
         {
@@ -158,7 +160,7 @@ internal sealed class UserAccountIdentityDescriberTests
         const int uniqueChars = 4;
 
         // Act
-        var error = describer.PasswordRequiresUniqueChars(uniqueChars);
+        var error = this.describer.PasswordRequiresUniqueChars(uniqueChars);
 
         using (Assert.EnterMultipleScope())
         {
@@ -172,7 +174,7 @@ internal sealed class UserAccountIdentityDescriberTests
     public void PasswordRequiresUpperShouldReturnIdentityErrorWithExpectedValues()
     {
         // Act
-        var error = describer.PasswordRequiresUpper();
+        var error = this.describer.PasswordRequiresUpper();
 
         using (Assert.EnterMultipleScope())
         {
@@ -189,7 +191,7 @@ internal sealed class UserAccountIdentityDescriberTests
         const int length = 8;
 
         // Act
-        var error = describer.PasswordTooShort(length);
+        var error = this.describer.PasswordTooShort(length);
 
         using (Assert.EnterMultipleScope())
         {
@@ -200,5 +202,8 @@ internal sealed class UserAccountIdentityDescriberTests
     }
 
     [SetUp]
-    public void SetUp() => describer = new UserAccountIdentityErrorDescriber();
+    public void SetUp()
+    {
+        this.describer = new UserAccountIdentityErrorDescriber();
+    }
 }

@@ -18,44 +18,50 @@ internal sealed class UserSessionManagerTests
     private FakeTimeProvider timeProvider;
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull() =>
-        Assert.Throws<ArgumentNullException>(() => new UserSessionManager(null, timeProvider));
+    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => new UserSessionManager(null, this.timeProvider));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenTimeProviderIsNull() =>
-        Assert.Throws<ArgumentNullException>(() => new UserSessionManager(logger, null));
+    public void ConstructorShouldThrowArgumentNullExceptionWhenTimeProviderIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => new UserSessionManager(this.logger, null));
+    }
 
     [Test]
-    public void DisposeCalledMultipleTimesShouldNotThrow() =>
+    public void DisposeCalledMultipleTimesShouldNotThrow()
+    {
         Assert.DoesNotThrow(() =>
         {
-            authenticator.Dispose();
-            authenticator.Dispose();
+            this.authenticator.Dispose();
+            this.authenticator.Dispose();
         });
+    }
 
     [Test]
     public void DisposeShouldStopExpiryTimerSoSessionIsNotInvalidatedAfterwards()
     {
         var expiry = TimeSpan.FromMinutes(15);
-        var session = new UserSession(Guid.NewGuid(), "token", timeProvider.GetUtcNow() + expiry);
-        authenticator.EstablishUserSession(session);
+        var session = new UserSession(Guid.NewGuid(), "token", this.timeProvider.GetUtcNow() + expiry);
+        this.authenticator.EstablishUserSession(session);
 
-        authenticator.Dispose();
+        this.authenticator.Dispose();
 
-        Assert.DoesNotThrow(() => timeProvider.Advance(expiry));
+        Assert.DoesNotThrow(() => this.timeProvider.Advance(expiry));
     }
 
     [Test]
     public void EstablishUserSessionShouldDoNothingWhenSessionIsAlreadyExpired()
     {
-        var expiredSession = new UserSession(Guid.NewGuid(), "token", timeProvider.GetUtcNow().AddMinutes(-1));
+        var expiredSession = new UserSession(Guid.NewGuid(), "token", this.timeProvider.GetUtcNow().AddMinutes(-1));
 
-        authenticator.EstablishUserSession(expiredSession);
+        this.authenticator.EstablishUserSession(expiredSession);
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(authenticator.IsAuthenticated, Is.False);
-            Assert.That(authenticator.UserSession, Is.Null);
+            Assert.That(this.authenticator.IsAuthenticated, Is.False);
+            Assert.That(this.authenticator.UserSession, Is.Null);
         }
     }
 
@@ -64,9 +70,9 @@ internal sealed class UserSessionManagerTests
     {
         var session = new UserSession(Guid.NewGuid(), "token", DateTimeOffset.UtcNow.AddMinutes(15));
         int raisedCount = 0;
-        authenticator.Established += (_, _) => raisedCount++;
+        this.authenticator.Established += (_, _) => raisedCount++;
 
-        authenticator.EstablishUserSession(session);
+        this.authenticator.EstablishUserSession(session);
 
         Assert.That(raisedCount, Is.EqualTo(1));
     }
@@ -76,9 +82,9 @@ internal sealed class UserSessionManagerTests
     {
         var session = new UserSession(Guid.NewGuid(), "token", DateTimeOffset.UtcNow.AddMinutes(15));
 
-        authenticator.EstablishUserSession(session);
+        this.authenticator.EstablishUserSession(session);
 
-        Assert.That(authenticator.IsAuthenticated, Is.True);
+        Assert.That(this.authenticator.IsAuthenticated, Is.True);
     }
 
     [Test]
@@ -86,11 +92,11 @@ internal sealed class UserSessionManagerTests
     {
         var session1 = new UserSession(Guid.NewGuid(), "token1", DateTimeOffset.UtcNow.AddMinutes(15));
         var session2 = new UserSession(Guid.NewGuid(), "token2", DateTimeOffset.UtcNow.AddMinutes(16));
-        authenticator.EstablishUserSession(session1);
+        this.authenticator.EstablishUserSession(session1);
 
         int raisedCount = 0;
-        authenticator.Established += (_, _) => raisedCount++;
-        authenticator.EstablishUserSession(session2);
+        this.authenticator.Established += (_, _) => raisedCount++;
+        this.authenticator.EstablishUserSession(session2);
 
         Assert.That(raisedCount, Is.Zero);
     }
@@ -98,11 +104,11 @@ internal sealed class UserSessionManagerTests
     [Test]
     public void EstablishUserSessionShouldNotFireEstablishedEventWhenSessionIsAlreadyExpired()
     {
-        var expiredSession = new UserSession(Guid.NewGuid(), "token", timeProvider.GetUtcNow().AddMinutes(-1));
+        var expiredSession = new UserSession(Guid.NewGuid(), "token", this.timeProvider.GetUtcNow().AddMinutes(-1));
         int raisedCount = 0;
-        authenticator.Established += (_, _) => raisedCount++;
+        this.authenticator.Established += (_, _) => raisedCount++;
 
-        authenticator.EstablishUserSession(expiredSession);
+        this.authenticator.EstablishUserSession(expiredSession);
 
         Assert.That(raisedCount, Is.Zero);
     }
@@ -112,11 +118,11 @@ internal sealed class UserSessionManagerTests
     {
         var session1 = new UserSession(Guid.NewGuid(), "token1", DateTimeOffset.UtcNow.AddMinutes(15));
         var session2 = new UserSession(Guid.NewGuid(), "token2", DateTimeOffset.UtcNow.AddMinutes(16));
-        authenticator.EstablishUserSession(session1);
+        this.authenticator.EstablishUserSession(session1);
 
-        authenticator.EstablishUserSession(session2);
+        this.authenticator.EstablishUserSession(session2);
 
-        Assert.That(authenticator.UserSession, Is.EqualTo(session1));
+        Assert.That(this.authenticator.UserSession, Is.EqualTo(session1));
     }
 
     [Test]
@@ -124,52 +130,54 @@ internal sealed class UserSessionManagerTests
     {
         var session = new UserSession(Guid.NewGuid(), "token", DateTimeOffset.UtcNow.AddMinutes(15));
 
-        authenticator.EstablishUserSession(session);
+        this.authenticator.EstablishUserSession(session);
 
-        Assert.That(authenticator.UserSession, Is.EqualTo(session));
+        Assert.That(this.authenticator.UserSession, Is.EqualTo(session));
     }
 
     [Test]
-    public void EstablishUserSessionShouldThrowArgumentNullExceptionWhenSessionIsNull() =>
-        Assert.Throws<ArgumentNullException>(() => authenticator.EstablishUserSession(null));
+    public void EstablishUserSessionShouldThrowArgumentNullExceptionWhenSessionIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => this.authenticator.EstablishUserSession(null));
+    }
 
     [Test]
     public void EstablishUserSessionShouldThrowObjectDisposedExceptionWhenDisposed()
     {
         var session = new UserSession(Guid.NewGuid(), "token", DateTimeOffset.UtcNow.AddMinutes(15));
-        authenticator.Dispose();
+        this.authenticator.Dispose();
 
-        Assert.Throws<ObjectDisposedException>(() => authenticator.EstablishUserSession(session));
+        Assert.Throws<ObjectDisposedException>(() => this.authenticator.EstablishUserSession(session));
     }
 
     [Test]
     public void InvalidateUserSessionShouldClearUserSession()
     {
         var session = new UserSession(Guid.NewGuid(), "token", DateTimeOffset.UtcNow.AddMinutes(15));
-        authenticator.EstablishUserSession(session);
+        this.authenticator.EstablishUserSession(session);
 
-        authenticator.InvalidateUserSession();
+        this.authenticator.InvalidateUserSession();
 
-        Assert.That(authenticator.UserSession, Is.Null);
+        Assert.That(this.authenticator.UserSession, Is.Null);
     }
 
     [Test]
     public void InvalidateUserSessionShouldDoNothingWhenNotAuthenticated()
     {
-        authenticator.InvalidateUserSession();
+        this.authenticator.InvalidateUserSession();
 
-        Assert.That(authenticator.UserSession, Is.Null);
+        Assert.That(this.authenticator.UserSession, Is.Null);
     }
 
     [Test]
     public void InvalidateUserSessionShouldFireInvalidatedEvent()
     {
         var session = new UserSession(Guid.NewGuid(), "token", DateTimeOffset.UtcNow.AddMinutes(15));
-        authenticator.EstablishUserSession(session);
+        this.authenticator.EstablishUserSession(session);
 
         int raisedCount = 0;
-        authenticator.Invalidated += (_, _) => raisedCount++;
-        authenticator.InvalidateUserSession();
+        this.authenticator.Invalidated += (_, _) => raisedCount++;
+        this.authenticator.InvalidateUserSession();
 
         Assert.That(raisedCount, Is.EqualTo(1));
     }
@@ -178,20 +186,20 @@ internal sealed class UserSessionManagerTests
     public void InvalidateUserSessionShouldMarkAsNotAuthenticated()
     {
         var session = new UserSession(Guid.NewGuid(), "token", DateTimeOffset.UtcNow.AddMinutes(15));
-        authenticator.EstablishUserSession(session);
+        this.authenticator.EstablishUserSession(session);
 
-        authenticator.InvalidateUserSession();
+        this.authenticator.InvalidateUserSession();
 
-        Assert.That(authenticator.IsAuthenticated, Is.False);
+        Assert.That(this.authenticator.IsAuthenticated, Is.False);
     }
 
     [Test]
     public void InvalidateUserSessionShouldNotFireInvalidatedEventWhenNotAuthenticated()
     {
         int raisedCount = 0;
-        authenticator.Invalidated += (_, _) => raisedCount++;
+        this.authenticator.Invalidated += (_, _) => raisedCount++;
 
-        authenticator.InvalidateUserSession();
+        this.authenticator.InvalidateUserSession();
 
         Assert.That(raisedCount, Is.Zero);
     }
@@ -199,28 +207,30 @@ internal sealed class UserSessionManagerTests
     [Test]
     public void InvalidateUserSessionShouldThrowObjectDisposedExceptionWhenDisposed()
     {
-        authenticator.Dispose();
+        this.authenticator.Dispose();
 
-        Assert.Throws<ObjectDisposedException>(authenticator.InvalidateUserSession);
+        Assert.Throws<ObjectDisposedException>(this.authenticator.InvalidateUserSession);
     }
 
     [Test]
-    public void IsAuthenticatedShouldBeFalseByDefault() =>
-        Assert.That(authenticator.IsAuthenticated, Is.False);
+    public void IsAuthenticatedShouldBeFalseByDefault()
+    {
+        Assert.That(this.authenticator.IsAuthenticated, Is.False);
+    }
 
     [Test]
     public void RefreshUserSessionShouldDoNothingWhenNewSessionIsAlreadyExpired()
     {
-        var validSession = new UserSession(Guid.NewGuid(), "token1", timeProvider.GetUtcNow().AddMinutes(15));
-        var expiredSession = new UserSession(Guid.NewGuid(), "token2", timeProvider.GetUtcNow().AddMinutes(-1));
-        authenticator.EstablishUserSession(validSession);
+        var validSession = new UserSession(Guid.NewGuid(), "token1", this.timeProvider.GetUtcNow().AddMinutes(15));
+        var expiredSession = new UserSession(Guid.NewGuid(), "token2", this.timeProvider.GetUtcNow().AddMinutes(-1));
+        this.authenticator.EstablishUserSession(validSession);
 
-        authenticator.RefreshUserSession(expiredSession);
+        this.authenticator.RefreshUserSession(expiredSession);
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(authenticator.UserSession, Is.EqualTo(validSession));
-            Assert.That(authenticator.IsAuthenticated, Is.True);
+            Assert.That(this.authenticator.UserSession, Is.EqualTo(validSession));
+            Assert.That(this.authenticator.IsAuthenticated, Is.True);
         }
     }
 
@@ -229,9 +239,9 @@ internal sealed class UserSessionManagerTests
     {
         var session = new UserSession(Guid.NewGuid(), "token", DateTimeOffset.UtcNow.AddMinutes(15));
 
-        authenticator.RefreshUserSession(session);
+        this.authenticator.RefreshUserSession(session);
 
-        Assert.That(authenticator.UserSession, Is.Null);
+        Assert.That(this.authenticator.UserSession, Is.Null);
     }
 
     [Test]
@@ -239,11 +249,11 @@ internal sealed class UserSessionManagerTests
     {
         var session1 = new UserSession(Guid.NewGuid(), "token1", DateTimeOffset.UtcNow.AddMinutes(15));
         var session2 = new UserSession(Guid.NewGuid(), "token2", DateTimeOffset.UtcNow.AddMinutes(16));
-        authenticator.EstablishUserSession(session1);
+        this.authenticator.EstablishUserSession(session1);
 
         int raisedCount = 0;
-        authenticator.Refreshed += (_, _) => raisedCount++;
-        authenticator.RefreshUserSession(session2);
+        this.authenticator.Refreshed += (_, _) => raisedCount++;
+        this.authenticator.RefreshUserSession(session2);
 
         Assert.That(raisedCount, Is.EqualTo(1));
     }
@@ -251,13 +261,13 @@ internal sealed class UserSessionManagerTests
     [Test]
     public void RefreshUserSessionShouldNotFireRefreshedEventWhenNewSessionIsAlreadyExpired()
     {
-        var validSession = new UserSession(Guid.NewGuid(), "token1", timeProvider.GetUtcNow().AddMinutes(15));
-        var expiredSession = new UserSession(Guid.NewGuid(), "token2", timeProvider.GetUtcNow().AddMinutes(-1));
-        authenticator.EstablishUserSession(validSession);
+        var validSession = new UserSession(Guid.NewGuid(), "token1", this.timeProvider.GetUtcNow().AddMinutes(15));
+        var expiredSession = new UserSession(Guid.NewGuid(), "token2", this.timeProvider.GetUtcNow().AddMinutes(-1));
+        this.authenticator.EstablishUserSession(validSession);
 
         int raisedCount = 0;
-        authenticator.Refreshed += (_, _) => raisedCount++;
-        authenticator.RefreshUserSession(expiredSession);
+        this.authenticator.Refreshed += (_, _) => raisedCount++;
+        this.authenticator.RefreshUserSession(expiredSession);
 
         Assert.That(raisedCount, Is.Zero);
     }
@@ -267,9 +277,9 @@ internal sealed class UserSessionManagerTests
     {
         var session = new UserSession(Guid.NewGuid(), "token", DateTimeOffset.UtcNow.AddMinutes(15));
         int raisedCount = 0;
-        authenticator.Refreshed += (_, _) => raisedCount++;
+        this.authenticator.Refreshed += (_, _) => raisedCount++;
 
-        authenticator.RefreshUserSession(session);
+        this.authenticator.RefreshUserSession(session);
 
         Assert.That(raisedCount, Is.Zero);
     }
@@ -277,35 +287,37 @@ internal sealed class UserSessionManagerTests
     [Test]
     public void RefreshUserSessionShouldResetExpiryTimer()
     {
-        var now = timeProvider.GetUtcNow();
+        var now = this.timeProvider.GetUtcNow();
         var session1 = new UserSession(Guid.NewGuid(), "token1", now + TimeSpan.FromMinutes(5));
         var session2 = new UserSession(Guid.NewGuid(), "token2", now + TimeSpan.FromMinutes(20));
-        authenticator.EstablishUserSession(session1);
+        this.authenticator.EstablishUserSession(session1);
 
-        timeProvider.Advance(TimeSpan.FromMinutes(4));
-        authenticator.RefreshUserSession(session2);
+        this.timeProvider.Advance(TimeSpan.FromMinutes(4));
+        this.authenticator.RefreshUserSession(session2);
 
         // Advance past session1's original expiry — session2 should still be active.
-        timeProvider.Advance(TimeSpan.FromMinutes(2));
+        this.timeProvider.Advance(TimeSpan.FromMinutes(2));
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(authenticator.IsAuthenticated, Is.True);
-            Assert.That(authenticator.UserSession, Is.EqualTo(session2));
+            Assert.That(this.authenticator.IsAuthenticated, Is.True);
+            Assert.That(this.authenticator.UserSession, Is.EqualTo(session2));
         }
     }
 
     [Test]
-    public void RefreshUserSessionShouldThrowArgumentNullExceptionWhenSessionIsNull() =>
-        Assert.Throws<ArgumentNullException>(() => authenticator.RefreshUserSession(null));
+    public void RefreshUserSessionShouldThrowArgumentNullExceptionWhenSessionIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => this.authenticator.RefreshUserSession(null));
+    }
 
     [Test]
     public void RefreshUserSessionShouldThrowObjectDisposedExceptionWhenDisposed()
     {
         var session = new UserSession(Guid.NewGuid(), "token", DateTimeOffset.UtcNow.AddMinutes(15));
-        authenticator.Dispose();
+        this.authenticator.Dispose();
 
-        Assert.Throws<ObjectDisposedException>(() => authenticator.RefreshUserSession(session));
+        Assert.Throws<ObjectDisposedException>(() => this.authenticator.RefreshUserSession(session));
     }
 
     [Test]
@@ -313,26 +325,26 @@ internal sealed class UserSessionManagerTests
     {
         var session1 = new UserSession(Guid.NewGuid(), "token1", DateTimeOffset.UtcNow.AddMinutes(15));
         var session2 = new UserSession(Guid.NewGuid(), "token2", DateTimeOffset.UtcNow.AddMinutes(16));
-        authenticator.EstablishUserSession(session1);
+        this.authenticator.EstablishUserSession(session1);
 
-        authenticator.RefreshUserSession(session2);
+        this.authenticator.RefreshUserSession(session2);
 
-        Assert.That(authenticator.UserSession, Is.EqualTo(session2));
+        Assert.That(this.authenticator.UserSession, Is.EqualTo(session2));
     }
 
     [Test]
     public void SessionShouldBeInvalidatedAutomaticallyWhenTimerElapses()
     {
         var expiry = TimeSpan.FromMinutes(15);
-        var session = new UserSession(Guid.NewGuid(), "token", timeProvider.GetUtcNow() + expiry);
-        authenticator.EstablishUserSession(session);
+        var session = new UserSession(Guid.NewGuid(), "token", this.timeProvider.GetUtcNow() + expiry);
+        this.authenticator.EstablishUserSession(session);
 
-        timeProvider.Advance(expiry);
+        this.timeProvider.Advance(expiry);
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(authenticator.IsAuthenticated, Is.False);
-            Assert.That(authenticator.UserSession, Is.Null);
+            Assert.That(this.authenticator.IsAuthenticated, Is.False);
+            Assert.That(this.authenticator.UserSession, Is.Null);
         }
     }
 
@@ -340,13 +352,13 @@ internal sealed class UserSessionManagerTests
     public void SessionShouldFireInvalidatedEventWhenTimerElapses()
     {
         var expiry = TimeSpan.FromMinutes(15);
-        var session = new UserSession(Guid.NewGuid(), "token", timeProvider.GetUtcNow() + expiry);
-        authenticator.EstablishUserSession(session);
+        var session = new UserSession(Guid.NewGuid(), "token", this.timeProvider.GetUtcNow() + expiry);
+        this.authenticator.EstablishUserSession(session);
 
         int raisedCount = 0;
-        authenticator.Invalidated += (_, _) => raisedCount++;
+        this.authenticator.Invalidated += (_, _) => raisedCount++;
 
-        timeProvider.Advance(expiry);
+        this.timeProvider.Advance(expiry);
 
         Assert.That(raisedCount, Is.EqualTo(1));
     }
@@ -354,16 +366,21 @@ internal sealed class UserSessionManagerTests
     [SetUp]
     public void Setup()
     {
-        logger = Substitute.For<ILogger<UserSessionManager>>();
-        timeProvider = new FakeTimeProvider();
-        timeProvider.SetUtcNow(DateTimeOffset.UtcNow);
-        authenticator = new UserSessionManager(logger, timeProvider);
+        this.logger = Substitute.For<ILogger<UserSessionManager>>();
+        this.timeProvider = new FakeTimeProvider();
+        this.timeProvider.SetUtcNow(DateTimeOffset.UtcNow);
+        this.authenticator = new UserSessionManager(this.logger, this.timeProvider);
     }
 
     [TearDown]
-    public void TearDown() => authenticator.Dispose();
+    public void TearDown()
+    {
+        this.authenticator.Dispose();
+    }
 
     [Test]
-    public void UserSessionShouldBeNullByDefault() =>
-        Assert.That(authenticator.UserSession, Is.Null);
+    public void UserSessionShouldBeNullByDefault()
+    {
+        Assert.That(this.authenticator.UserSession, Is.Null);
+    }
 }

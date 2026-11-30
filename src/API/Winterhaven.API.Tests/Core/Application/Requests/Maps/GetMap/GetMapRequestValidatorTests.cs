@@ -10,7 +10,10 @@ internal sealed class GetMapRequestValidatorTests
     private GetMapRequestValidator validator;
 
     [SetUp]
-    public void Setup() => validator = new GetMapRequestValidator();
+    public void Setup()
+    {
+        this.validator = new GetMapRequestValidator();
+    }
 
     [TestCase(null)]
     [TestCase("")]
@@ -22,7 +25,7 @@ internal sealed class GetMapRequestValidatorTests
             Name: name);
 
         // Act
-        var result = validator.TestValidate(request);
+        var result = this.validator.TestValidate(request);
 
         // Assert
         result.ShouldHaveValidationErrorFor(x => x.Name);
@@ -36,7 +39,7 @@ internal sealed class GetMapRequestValidatorTests
             Name: "world-map");
 
         // Act
-        var result = validator.TestValidate(request);
+        var result = this.validator.TestValidate(request);
 
         // Assert
         result.ShouldNotHaveValidationErrorFor(x => x.Name);

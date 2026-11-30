@@ -120,24 +120,26 @@ internal sealed class PlayerEventForwarderTests
     }
 
     [Test]
-    public void StartAsyncShouldThrowInvalidOperationExceptionWhenNotAuthenticated()
+    public async Task StartAsyncShouldThrowInvalidOperationExceptionWhenNotAuthenticated()
     {
         // Arrange
         this.userSessionContext.IsAuthenticated.Returns(false);
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<InvalidOperationException>(() => this.forwarder.StartAsync(this.rpc));
+                // Act and assert
+                Assert.ThrowsAsync<InvalidOperationException>(() => this.forwarder.StartAsync(this.rpc));
     }
 
     [Test]
-    public void StartAsyncShouldThrowInvalidOperationExceptionWhenUserSessionIsNull()
+    public async Task StartAsyncShouldThrowInvalidOperationExceptionWhenUserSessionIsNull()
     {
         // Arrange
         this.userSessionContext.IsAuthenticated.Returns(true);
         this.userSessionContext.UserSession.Returns((UserSession)null);
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<InvalidOperationException>(() => this.forwarder.StartAsync(this.rpc));
+                // Act and assert
+                Assert.ThrowsAsync<InvalidOperationException>(() => this.forwarder.StartAsync(this.rpc));
     }
 
     [Test]
@@ -163,7 +165,7 @@ internal sealed class PlayerEventForwarderTests
             parameters: new { Message = "test" });
 
         // Act
-        await capturedConsumer!(data, default).ConfigureAwait(false);
+        await capturedConsumer(data, default).ConfigureAwait(false);
 
         //// Assert
         //// NotifyWithParameterObjectAsync is an extension method on JsonRpc,

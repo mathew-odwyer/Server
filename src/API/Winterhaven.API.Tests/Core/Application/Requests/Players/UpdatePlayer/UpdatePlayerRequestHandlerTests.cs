@@ -30,38 +30,47 @@ internal sealed class UpdatePlayerRequestHandlerTests
     private IUnitOfWorkFactory unitOfWorkFactory;
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new UpdatePlayerRequestHandler(null, unitOfWorkFactory, playerRepository));
+        Assert.Throws<ArgumentNullException>(() => new UpdatePlayerRequestHandler(null, this.unitOfWorkFactory, this.playerRepository));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenUserAccountContextIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenUserAccountContextIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new UpdatePlayerRequestHandler(logger, unitOfWorkFactory, null));
+        Assert.Throws<ArgumentNullException>(() => new UpdatePlayerRequestHandler(this.logger, this.unitOfWorkFactory, null));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenUnitOfWorkFactoryIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenUnitOfWorkFactoryIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new UpdatePlayerRequestHandler(logger, null, playerRepository));
+        Assert.Throws<ArgumentNullException>(() => new UpdatePlayerRequestHandler(this.logger, null, this.playerRepository));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenPlayerRepositoryIsNull() => Assert.Throws<ArgumentNullException>(() => new UpdatePlayerRequestHandler(logger, unitOfWorkFactory, null));
+    public void ConstructorShouldThrowArgumentNullExceptionWhenPlayerRepositoryIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => new UpdatePlayerRequestHandler(this.logger, this.unitOfWorkFactory, null));
+    }
 
     [Test]
     public async Task HandleShouldOnlyUpdateProvidedCoordinatesWhenPartialRequestIsGiven()
     {
         // Arrange
-        double originalY = player.Y;
+        double originalY = this.player.Y;
 
-        var request = new UpdatePlayerRequest(PlayerId: player.Id, X: 99, Y: null);
+        var request = new UpdatePlayerRequest(PlayerId: this.player.Id, X: 99, Y: null);
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(player.X, Is.EqualTo(99));
-            Assert.That(player.Y, Is.EqualTo(originalY));
+            Assert.That(this.player.X, Is.EqualTo(99));
+            Assert.That(this.player.Y, Is.EqualTo(originalY));
         }
     }
 
@@ -69,79 +78,83 @@ internal sealed class UpdatePlayerRequestHandlerTests
     public async Task HandleShouldInvokeGetByIdAsyncWithActorIdWhenRequestIsNotNull()
     {
         // Arrange
-        var request = new UpdatePlayerRequest(PlayerId: player.Id, X: 0, Y: 0);
+        var request = new UpdatePlayerRequest(PlayerId: this.player.Id, X: 0, Y: 0);
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
         // Assert
-        await playerRepository.Received(1).GetByIdAsync(player.Id, Arg.Any<CancellationToken>()).ConfigureAwait(false);
+        await this.playerRepository.Received(1).GetByIdAsync(this.player.Id, Arg.Any<CancellationToken>()).ConfigureAwait(false);
     }
 
     [Test]
-    public void HandleShouldThrowResourceNotFoundExceptionWhenPlayerRepositoryyReturnsNull()
+    public async Task HandleShouldThrowResourceNotFoundExceptionWhenPlayerRepositoryyReturnsNull()
     {
         // Arrange
-        var request = new UpdatePlayerRequest(PlayerId: player.Id, X: 0, Y: 0);
+        var request = new UpdatePlayerRequest(PlayerId: this.player.Id, X: 0, Y: 0);
 
-        playerRepository.GetByIdAsync(player.Id).ReturnsNull();
+        this.playerRepository.GetByIdAsync(this.player.Id).ReturnsNull();
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<ResourceNotFoundException>(() => handler.Handle(request, default));
+                // Act and assert
+                Assert.ThrowsAsync<ResourceNotFoundException>(() => this.handler.Handle(request, default));
     }
 
     [Test]
-    public void HandleShouldThrowArgumentNullExceptionWhenRequestIsNull() =>
+    public async Task HandleShouldThrowArgumentNullExceptionWhenRequestIsNull()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => handler.Handle(null, default));
+        Assert.ThrowsAsync<ArgumentNullException>(() => this.handler.Handle(null, default));
+    }
 
     [Test]
     public async Task HandleShouldInvokeCreateUnitOfWorkWhenPlayerIsFound()
     {
         // Arrange
         var request = new UpdatePlayerRequest(
-            PlayerId: player.Id,
+            PlayerId: this.player.Id,
             X: 0,
             Y: 0);
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
         // Assert
-        unitOfWorkFactory.Received(1).CreateUnitOfWork();
+        this.unitOfWorkFactory.Received(1).CreateUnitOfWork();
     }
 
     [Test]
-    public void HandleShouldThrowPlayerUpdateExceptionWhenUnitOfWorkThrowsDatabaseUpdateException()
+    public async Task HandleShouldThrowPlayerUpdateExceptionWhenUnitOfWorkThrowsDatabaseUpdateException()
     {
         // Arrange
         var request = new UpdatePlayerRequest(
-            PlayerId: player.Id,
+            PlayerId: this.player.Id,
             X: 0,
             Y: 0);
 
-        unitOfWork.SaveAsync(default).ThrowsAsync<EntityPersistenceException>();
+        this.unitOfWork.SaveAsync(default).ThrowsAsync<EntityPersistenceException>();
 
-        // Act and assert
-        Assert.ThrowsAsync<EntityPersistenceException>(() => handler.Handle(request, default));
+                // Act and assert
+        await Assert.ThrowsAsync<EntityPersistenceException>(() => this.handler.Handle(request, default));
     }
 
     [Test]
     public async Task HandleShouldRetainPlayerCoordinatesWhenCoordinatesAreNull()
     {
         // Arrange
-        double originalX = player.X;
-        double originalY = player.Y;
+        double originalX = this.player.X;
+        double originalY = this.player.Y;
 
-        var request = new UpdatePlayerRequest(PlayerId: player.Id, X: null, Y: null);
+        var request = new UpdatePlayerRequest(PlayerId: this.player.Id, X: null, Y: null);
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(player.X, Is.EqualTo(originalX));
-            Assert.That(player.Y, Is.EqualTo(originalY));
+            Assert.That(this.player.X, Is.EqualTo(originalX));
+            Assert.That(this.player.Y, Is.EqualTo(originalY));
         }
     }
 
@@ -150,18 +163,18 @@ internal sealed class UpdatePlayerRequestHandlerTests
     {
         // Arrange
         var request = new UpdatePlayerRequest(
-            player.Id,
+            this.player.Id,
             X: 1,
             Y: 2);
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
         using (Assert.EnterMultipleScope())
         {
             // Assert
-            Assert.That(player.X, Is.EqualTo(request.X));
-            Assert.That(player.Y, Is.EqualTo(request.Y));
+            Assert.That(this.player.X, Is.EqualTo(request.X));
+            Assert.That(this.player.Y, Is.EqualTo(request.Y));
         }
     }
 
@@ -170,17 +183,17 @@ internal sealed class UpdatePlayerRequestHandlerTests
     {
         // Arrange
         var request = new UpdatePlayerRequest(
-            PlayerId: player.Id,
+            PlayerId: this.player.Id,
             X: 0,
             Y: 0);
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
 #pragma warning disable CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
 
         // Assert
-        unitOfWork.Received(1).SaveAsync(default);
+        this.unitOfWork.Received(1).SaveAsync(default);
 
 #pragma warning restore CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
     }
@@ -188,21 +201,21 @@ internal sealed class UpdatePlayerRequestHandlerTests
     [SetUp]
     public void Setup()
     {
-        logger = Substitute.For<ILogger<UpdatePlayerRequestHandler>>();
-        unitOfWorkFactory = Substitute.For<IUnitOfWorkFactory>();
-        unitOfWork = Substitute.For<IUnitOfWork>();
-        playerRepository = Substitute.For<IPlayerRepository>();
+        this.logger = Substitute.For<ILogger<UpdatePlayerRequestHandler>>();
+        this.unitOfWorkFactory = Substitute.For<IUnitOfWorkFactory>();
+        this.unitOfWork = Substitute.For<IUnitOfWork>();
+        this.playerRepository = Substitute.For<IPlayerRepository>();
 
-        unitOfWorkFactory.CreateUnitOfWork().Returns(unitOfWork);
+        this.unitOfWorkFactory.CreateUnitOfWork().Returns(this.unitOfWork);
 
-        player = new Player()
+        this.player = new Player()
         {
             Id = Guid.NewGuid(),
             Name = "Player",
         };
 
-        playerRepository.GetByIdAsync(player.Id).Returns(player);
+        this.playerRepository.GetByIdAsync(this.player.Id).Returns(this.player);
 
-        handler = new UpdatePlayerRequestHandler(logger, unitOfWorkFactory, playerRepository);
+        this.handler = new UpdatePlayerRequestHandler(this.logger, this.unitOfWorkFactory, this.playerRepository);
     }
 }

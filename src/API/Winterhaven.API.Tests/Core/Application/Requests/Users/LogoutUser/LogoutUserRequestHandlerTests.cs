@@ -42,38 +42,50 @@ internal sealed class LogoutUserRequestHandlerTests
     private IUserSessionTokenRepository userSessionTokenRepository;
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new LogoutUserRequestHandler(null, unitOfWorkFactory, userSessionTokenRepository, actorContext, userAccountRepository));
+        Assert.Throws<ArgumentNullException>(() => new LogoutUserRequestHandler(null, this.unitOfWorkFactory, this.userSessionTokenRepository, this.actorContext, this.userAccountRepository));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenUserAccountContextIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenUserAccountContextIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new LogoutUserRequestHandler(logger, unitOfWorkFactory, userSessionTokenRepository, null, userAccountRepository));
+        Assert.Throws<ArgumentNullException>(() => new LogoutUserRequestHandler(this.logger, this.unitOfWorkFactory, this.userSessionTokenRepository, null, this.userAccountRepository));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenUnitOfWorkFactoryIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenUnitOfWorkFactoryIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new LogoutUserRequestHandler(logger, null, userSessionTokenRepository, actorContext, userAccountRepository));
+        Assert.Throws<ArgumentNullException>(() => new LogoutUserRequestHandler(this.logger, null, this.userSessionTokenRepository, this.actorContext, this.userAccountRepository));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenUserSesssionTokenRepositoryIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenUserSesssionTokenRepositoryIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new LogoutUserRequestHandler(logger, unitOfWorkFactory, null, actorContext, userAccountRepository));
+        Assert.Throws<ArgumentNullException>(() => new LogoutUserRequestHandler(this.logger, this.unitOfWorkFactory, null, this.actorContext, this.userAccountRepository));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenUserAccountRepositoryIsNull() => Assert.Throws<ArgumentNullException>(() => new LogoutUserRequestHandler(logger, unitOfWorkFactory, userSessionTokenRepository, actorContext, null));
+    public void ConstructorShouldThrowArgumentNullExceptionWhenUserAccountRepositoryIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => new LogoutUserRequestHandler(this.logger, this.unitOfWorkFactory, this.userSessionTokenRepository, this.actorContext, null));
+    }
 
     [Test]
-    public void HandleShouldThrowResourceNotFoundExceptionWhenUserAccountRepositoryReturnsNull()
+    public async Task HandleShouldThrowResourceNotFoundExceptionWhenUserAccountRepositoryReturnsNull()
     {
         // Arrange
         var request = new LogoutUserRequest();
 
-        userAccountRepository.GetByIdAsync(actor.Id).ReturnsNull();
+        this.userAccountRepository.GetByIdAsync(this.actor.Id).ReturnsNull();
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<ResourceNotFoundException>(() => handler.Handle(request, default));
+                // Act and assert
+                Assert.ThrowsAsync<ResourceNotFoundException>(() => this.handler.Handle(request, default));
     }
 
     [Test]
@@ -83,10 +95,10 @@ internal sealed class LogoutUserRequestHandlerTests
         var request = new LogoutUserRequest();
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
         // Assert
-        _ = actorContext.Received(1).Actor;
+        _ = this.actorContext.Received(1).Actor;
     }
 
     [Test]
@@ -95,14 +107,14 @@ internal sealed class LogoutUserRequestHandlerTests
         // Arrange
         var request = new LogoutUserRequest();
 
-        userSessionTokenRepository
-            .GetActiveSessionAsync(userAccount.Id, default)
+        this.userSessionTokenRepository
+            .GetActiveSessionAsync(this.userAccount.Id, default)
             .ReturnsNull();
 
         // Act
         try
         {
-            await handler.Handle(request, default).ConfigureAwait(false);
+            await this.handler.Handle(request, default).ConfigureAwait(false);
         }
         catch (InvalidOperationException)
         {
@@ -110,7 +122,7 @@ internal sealed class LogoutUserRequestHandlerTests
 
         // Assert
 #pragma warning disable CS4014
-        unitOfWork.DidNotReceive().SaveAsync(default);
+        this.unitOfWork.DidNotReceive().SaveAsync(default);
 #pragma warning restore CS4014
     }
 
@@ -121,22 +133,23 @@ internal sealed class LogoutUserRequestHandlerTests
         var request = new LogoutUserRequest();
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
         // Assert
-        await userAccountRepository.Received(1).GetByIdAsync(actor.Id, Arg.Any<CancellationToken>()).ConfigureAwait(false);
+        await this.userAccountRepository.Received(1).GetByIdAsync(this.actor.Id, Arg.Any<CancellationToken>()).ConfigureAwait(false);
     }
 
     [Test]
-    public void HandleShouldThrowConflictExceptionWhenSaveAsyncThrowsDatabaseUpdateConcurrencyException()
+    public async Task HandleShouldThrowConflictExceptionWhenSaveAsyncThrowsDatabaseUpdateConcurrencyException()
     {
         // Arrange
         var request = new LogoutUserRequest();
 
-        unitOfWork.SaveAsync(default).ThrowsAsync<EntityPersistenceException>();
+        this.unitOfWork.SaveAsync(default).ThrowsAsync<EntityPersistenceException>();
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<ConflictException>(() => handler.Handle(request, default));
+                // Act and assert
+                Assert.ThrowsAsync<ConflictException>(() => this.handler.Handle(request, default));
     }
 
     [Test]
@@ -146,12 +159,12 @@ internal sealed class LogoutUserRequestHandlerTests
         var request = new LogoutUserRequest();
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
 #pragma warning disable CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
 
         // Assert
-        unitOfWork.Received(1).SaveAsync(default);
+        this.unitOfWork.Received(1).SaveAsync(default);
 
 #pragma warning restore CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
     }
@@ -162,24 +175,25 @@ internal sealed class LogoutUserRequestHandlerTests
         var request = new LogoutUserRequest();
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
         // Assert
-        Assert.That(userSessionToken.IsRevoked, Is.True);
+        Assert.That(this.userSessionToken.IsRevoked, Is.True);
     }
 
     [Test]
-    public void HandleShouldThrowInvalidOperationExceptionWhenGetActiveSessionAsyncReturnsNull()
+    public async Task HandleShouldThrowInvalidOperationExceptionWhenGetActiveSessionAsyncReturnsNull()
     {
         // Arrange
         var request = new LogoutUserRequest();
 
-        userSessionTokenRepository
-            .GetActiveSessionAsync(userAccount.Id, default)
+        this.userSessionTokenRepository
+            .GetActiveSessionAsync(this.userAccount.Id, default)
             .ReturnsNull();
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<InvalidOperationException>(() => handler.Handle(request, default));
+                // Act and assert
+                Assert.ThrowsAsync<InvalidOperationException>(() => this.handler.Handle(request, default));
     }
 
     [Test]
@@ -189,12 +203,12 @@ internal sealed class LogoutUserRequestHandlerTests
         var request = new LogoutUserRequest();
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
 #pragma warning disable CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
 
         // Assert
-        userSessionTokenRepository.Received(1).GetActiveSessionAsync(userAccount.Id, default);
+        this.userSessionTokenRepository.Received(1).GetActiveSessionAsync(this.userAccount.Id, default);
 
 #pragma warning restore CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
     }
@@ -206,65 +220,68 @@ internal sealed class LogoutUserRequestHandlerTests
         var request = new LogoutUserRequest();
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
         // Assert
-        unitOfWorkFactory.Received(1).CreateUnitOfWork();
+        this.unitOfWorkFactory.Received(1).CreateUnitOfWork();
     }
 
     [Test]
-    public void HandleShouldThrowArgumentNullExceptionWhenRequestIsNull() =>
+    public async Task HandleShouldThrowArgumentNullExceptionWhenRequestIsNull()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => handler.Handle(null, default));
+        Assert.ThrowsAsync<ArgumentNullException>(() => this.handler.Handle(null, default));
+    }
 
     [SetUp]
     public void Setup()
     {
-        logger = Substitute.For<ILogger<LogoutUserRequestHandler>>();
-        unitOfWorkFactory = Substitute.For<IUnitOfWorkFactory>();
-        unitOfWork = Substitute.For<IUnitOfWork>();
-        userSessionTokenRepository = Substitute.For<IUserSessionTokenRepository>();
-        actorContext = Substitute.For<IActorContext>();
-        userAccountRepository = Substitute.For<IUserAccountRepository>();
+        this.logger = Substitute.For<ILogger<LogoutUserRequestHandler>>();
+        this.unitOfWorkFactory = Substitute.For<IUnitOfWorkFactory>();
+        this.unitOfWork = Substitute.For<IUnitOfWork>();
+        this.userSessionTokenRepository = Substitute.For<IUserSessionTokenRepository>();
+        this.actorContext = Substitute.For<IActorContext>();
+        this.userAccountRepository = Substitute.For<IUserAccountRepository>();
 
-        actor = new Actor()
+        this.actor = new Actor()
         {
             Name = "User",
             Id = Guid.NewGuid(),
             Type = ActorType.User,
         };
 
-        player = new Player()
+        this.player = new Player()
         {
             Name = "username",
         };
 
-        userAccount = new UserAccount()
+        this.userAccount = new UserAccount()
         {
-            Id = actor.Id,
+            Id = this.actor.Id,
             Username = "User",
             EmailAddress = "test@gmail.com",
-            Player = player,
+            Player = this.player,
         };
 
-        userSessionToken = new UserSessionToken()
+        this.userSessionToken = new UserSessionToken()
         {
             HashedRefreshToken = "HashedRefreshToken",
-            UserAccount = userAccount,
+            UserAccount = this.userAccount,
             AccessTokenExpirationDate = DateTime.MinValue,
             RefreshTokenExpirationDate = DateTime.MaxValue,
         };
 
-        unitOfWorkFactory.CreateUnitOfWork().Returns(unitOfWork);
-        userSessionTokenRepository.GetActiveSessionAsync(userAccount.Id, default).Returns(userSessionToken);
-        actorContext.Actor.Returns(actor);
-        userAccountRepository.GetByIdAsync(actor.Id).Returns(userAccount);
+        this.unitOfWorkFactory.CreateUnitOfWork().Returns(this.unitOfWork);
+        this.userSessionTokenRepository.GetActiveSessionAsync(this.userAccount.Id, default).Returns(this.userSessionToken);
+        this.actorContext.Actor.Returns(this.actor);
+        this.userAccountRepository.GetByIdAsync(this.actor.Id).Returns(this.userAccount);
 
-        handler = new LogoutUserRequestHandler(
-            logger,
-            unitOfWorkFactory,
-            userSessionTokenRepository,
-            actorContext,
-            userAccountRepository);
+        this.handler = new LogoutUserRequestHandler(
+            this.logger,
+            this.unitOfWorkFactory,
+            this.userSessionTokenRepository,
+            this.actorContext,
+            this.userAccountRepository);
     }
 }

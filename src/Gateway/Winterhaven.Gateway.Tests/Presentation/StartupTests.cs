@@ -8,7 +8,9 @@ namespace Winterhaven.Gateway.Tests.Presentation;
 internal sealed class StartupTests
 {
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenConfigurationIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenConfigurationIsNull()
+    {
         // Act and assert
         Assert.Throws<ArgumentNullException>(() => new Startup(null));
+    }
 }

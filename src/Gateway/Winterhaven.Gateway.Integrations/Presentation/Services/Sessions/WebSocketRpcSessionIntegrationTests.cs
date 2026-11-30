@@ -16,12 +16,12 @@ internal sealed class WebSocketRpcSessionIntegrationTests : TestHostBase
     public async Task RunAsyncShouldDisconnectClientWhenSessionHasInvalidated()
     {
         // Arrange
-        await using var connection = await CreateConnectionAsync(null);
+        await using var connection = await this.CreateConnectionAsync(null);
 
-        UserSessionManager.EstablishUserSession(MockUserSessionManager.DummySession);
+        this.UserSessionManager.EstablishUserSession(MockUserSessionManager.DummySession);
 
         // Act
-        UserSessionManager.InvalidateUserSession();
+        this.UserSessionManager.InvalidateUserSession();
 
         // TODO: This needs to be addressed, Task.Delay is a hack solution.
         await Task.Delay(500);
@@ -34,7 +34,7 @@ internal sealed class WebSocketRpcSessionIntegrationTests : TestHostBase
     public async Task RunAsyncShouldRespondToValidJsonRpcRequest()
     {
         // Arrange
-        var client = Host.GetTestServer().CreateWebSocketClient();
+        var client = this.Host.GetTestServer().CreateWebSocketClient();
         var webSocket = await client.ConnectAsync(new Uri("ws://localhost/ws"), CancellationToken.None)
             .ConfigureAwait(false);
 
@@ -66,7 +66,7 @@ internal sealed class WebSocketRpcSessionIntegrationTests : TestHostBase
     public async Task RunAsyncShouldReturnErrorForMalformedJson()
     {
         // Arrange
-        var client = Host.GetTestServer().CreateWebSocketClient();
+        var client = this.Host.GetTestServer().CreateWebSocketClient();
         var webSocket = await client.ConnectAsync(new Uri("ws://localhost/ws"), CancellationToken.None)
             .ConfigureAwait(false);
 
@@ -87,7 +87,7 @@ internal sealed class WebSocketRpcSessionIntegrationTests : TestHostBase
     public async Task RunAsyncShouldReturnErrorForUnknownMethod()
     {
         // Arrange
-        var client = Host.GetTestServer().CreateWebSocketClient();
+        var client = this.Host.GetTestServer().CreateWebSocketClient();
         var webSocket = await client.ConnectAsync(new Uri("ws://localhost/ws"), CancellationToken.None)
             .ConfigureAwait(false);
 

@@ -26,12 +26,12 @@ internal sealed class ActorContextTests
     public void ActorShouldReturnActorFromRepositoryWhenUserIsAuthenticatedAndIdentifierIsFound()
     {
         // Arrange
-        var expected = actor;
-        accessor.ClearSubstitute();
+        var expected = this.actor;
+        this.accessor.ClearSubstitute();
 
         var identity = new ClaimsIdentity(
         [
-            new Claim("identifier", actor.Id.ToString()),
+            new Claim("identifier", this.actor.Id.ToString()),
         ], "TestAuthType");
 
         var user = new ClaimsPrincipal(identity);
@@ -41,24 +41,24 @@ internal sealed class ActorContextTests
             User = user,
         };
 
-        accessor.HttpContext.Returns(httpContext);
+        this.accessor.HttpContext.Returns(httpContext);
 
         // Act
-        var actual = actorContext.Actor;
+        var actual = this.actorContext.Actor;
 
         // Assert
         Assert.That(actual, Is.SameAs(expected));
-        actorRepository.Received(1).GetById(actor.Id);
+        this.actorRepository.Received(1).GetById(this.actor.Id);
     }
 
     [Test]
     public void ActorShouldReturnSystemActorWhenHttpContextIsNull()
     {
         // Arrange
-        accessor.HttpContext.Returns((HttpContext)null);
+        this.accessor.HttpContext.Returns((HttpContext)null);
 
         // Act
-        var actual = actorContext.Actor;
+        var actual = this.actorContext.Actor;
 
         // Assert
         Assert.That(actual, Is.EqualTo(Actor.GetSystemActor()));
@@ -75,17 +75,17 @@ internal sealed class ActorContextTests
 
         var user = new ClaimsPrincipal(identity);
 
-        accessor.HttpContext.Returns(new DefaultHttpContext
+        this.accessor.HttpContext.Returns(new DefaultHttpContext
         {
             User = user,
         });
 
         // Act
-        var actual = actorContext.Actor;
+        var actual = this.actorContext.Actor;
 
         // Assert
         Assert.That(actual, Is.EqualTo(Actor.GetSystemActor()));
-        actorRepository.DidNotReceive().GetById(Arg.Any<Guid>());
+        this.actorRepository.DidNotReceive().GetById(Arg.Any<Guid>());
     }
 
     [Test]
@@ -95,17 +95,17 @@ internal sealed class ActorContextTests
         var identity = new ClaimsIdentity([], "TestAuthType");
         var user = new ClaimsPrincipal(identity);
 
-        accessor.HttpContext.Returns(new DefaultHttpContext
+        this.accessor.HttpContext.Returns(new DefaultHttpContext
         {
             User = user,
         });
 
         // Act
-        var actual = actorContext.Actor;
+        var actual = this.actorContext.Actor;
 
         // Assert
         Assert.That(actual, Is.EqualTo(Actor.GetSystemActor()));
-        actorRepository.DidNotReceive().GetById(Arg.Any<Guid>());
+        this.actorRepository.DidNotReceive().GetById(Arg.Any<Guid>());
     }
 
     [Test]
@@ -113,11 +113,11 @@ internal sealed class ActorContextTests
     {
         // Arrange
         var expected = Actor.GetSystemActor();
-        accessor.ClearSubstitute();
+        this.accessor.ClearSubstitute();
 
         var identity = new ClaimsIdentity(
         [
-            new Claim("identifier", actor.Id.ToString()),
+            new Claim("identifier", this.actor.Id.ToString()),
         ]);
 
         var user = new ClaimsPrincipal(identity);
@@ -127,10 +127,10 @@ internal sealed class ActorContextTests
             User = user,
         };
 
-        accessor.HttpContext.Returns(httpContext);
+        this.accessor.HttpContext.Returns(httpContext);
 
         // Act
-        var actual = actorContext.Actor;
+        var actual = this.actorContext.Actor;
 
         // Assert
         Assert.That(actual, Is.SameAs(expected));
@@ -140,13 +140,13 @@ internal sealed class ActorContextTests
     public void ActorShouldReturnSystemActorWhenUserIsNull()
     {
         // Arrange
-        accessor.HttpContext.Returns(new DefaultHttpContext
+        this.accessor.HttpContext.Returns(new DefaultHttpContext
         {
             User = null!,
         });
 
         // Act
-        var actual = actorContext.Actor;
+        var actual = this.actorContext.Actor;
 
         // Assert
         Assert.That(actual, Is.EqualTo(Actor.GetSystemActor()));
@@ -156,55 +156,59 @@ internal sealed class ActorContextTests
     public void ActorShouldThrowActorNotFoundExceptionWhenRepositoryReturnsNull()
     {
         // Arrange
-        actorRepository.GetById(actor.Id).Returns((Actor)null);
+        this.actorRepository.GetById(this.actor.Id).Returns((Actor)null);
 
         var identity = new ClaimsIdentity(
         [
-                new Claim("identifier", actor.Id.ToString()),
+                new Claim("identifier", this.actor.Id.ToString()),
         ], "TestAuthType");
 
         var user = new ClaimsPrincipal(identity);
 
-        accessor.HttpContext.Returns(new DefaultHttpContext
+        this.accessor.HttpContext.Returns(new DefaultHttpContext
         {
             User = user,
         });
 
         // Act & Assert
-        var exception = Assert.Throws<ResourceNotFoundException>(() => _ = actorContext.Actor);
+        var exception = Assert.Throws<ResourceNotFoundException>(() => _ = this.actorContext.Actor);
 
         using (Assert.EnterMultipleScope())
         {
             Assert.That(exception!.Name, Is.EqualTo(nameof(Actor)));
-            Assert.That(exception!.Key, Is.EqualTo(actor.Id));
+            Assert.That(exception!.Key, Is.EqualTo(this.actor.Id));
         }
     }
 
     [Test]
-    public void ConstructorShouldAllowNullHttpContextAccessor() =>
+    public void ConstructorShouldAllowNullHttpContextAccessor()
+    {
         // Act & Assert
-        Assert.DoesNotThrow(() => new ActorContext(actorRepository, null));
+        Assert.DoesNotThrow(() => new ActorContext(this.actorRepository, null));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenActorRepositoryIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenActorRepositoryIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new ActorContext(null, accessor));
+        Assert.Throws<ArgumentNullException>(() => new ActorContext(null, this.accessor));
+    }
 
     [SetUp]
     public void Setup()
     {
-        accessor = Substitute.For<IHttpContextAccessor>();
-        actorRepository = Substitute.For<IActorRepository>();
+        this.accessor = Substitute.For<IHttpContextAccessor>();
+        this.actorRepository = Substitute.For<IActorRepository>();
 
-        actor = new Actor()
+        this.actor = new Actor()
         {
             Id = Guid.NewGuid(),
             Type = ActorType.User,
             Name = "Test",
         };
 
-        actorRepository.GetById(actor.Id).Returns(actor);
+        this.actorRepository.GetById(this.actor.Id).Returns(this.actor);
 
-        actorContext = new ActorContext(actorRepository, accessor);
+        this.actorContext = new ActorContext(this.actorRepository, this.accessor);
     }
 }

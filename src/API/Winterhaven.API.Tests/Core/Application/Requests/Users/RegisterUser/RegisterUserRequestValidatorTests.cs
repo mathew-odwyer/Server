@@ -10,7 +10,10 @@ internal sealed class RegisterUserRequestValidatorTests
     private RegisterUserRequestValidator validator;
 
     [SetUp]
-    public void Setup() => validator = new RegisterUserRequestValidator();
+    public void Setup()
+    {
+        this.validator = new RegisterUserRequestValidator();
+    }
 
     [TestCase(null)]
     [TestCase("")]
@@ -28,7 +31,7 @@ internal sealed class RegisterUserRequestValidatorTests
             Password: "TestPassword48$#");
 
         // Act
-        var result = validator.TestValidate(request);
+        var result = this.validator.TestValidate(request);
 
         // Assert
         result.ShouldHaveValidationErrorFor("Email Address");
@@ -44,15 +47,21 @@ internal sealed class RegisterUserRequestValidatorTests
             Password: "TestPassword48$#");
 
         // Act
-        var result = validator.TestValidate(request);
+        var result = this.validator.TestValidate(request);
 
         // Assert
         result.ShouldNotHaveValidationErrorFor("Email Address");
     }
 
     [Test]
-    public void ValidatorShouldHavePasswordValidatorForPassword() => validator.ShouldHaveChildValidator(x => x.Password, typeof(PasswordValidator));
+    public void ValidatorShouldHavePasswordValidatorForPassword()
+    {
+        this.validator.ShouldHaveChildValidator(x => x.Password, typeof(PasswordValidator));
+    }
 
     [Test]
-    public void ValidatorShouldHaveUsernameValidatorForUsername() => validator.ShouldHaveChildValidator(x => x.Username, typeof(UsernameValidator));
+    public void ValidatorShouldHaveUsernameValidatorForUsername()
+    {
+        this.validator.ShouldHaveChildValidator(x => x.Username, typeof(UsernameValidator));
+    }
 }

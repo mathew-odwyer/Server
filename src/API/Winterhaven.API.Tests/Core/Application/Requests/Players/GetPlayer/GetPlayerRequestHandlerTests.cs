@@ -33,19 +33,25 @@ internal sealed class GetPlayerRequestHandlerTests
     private IUserAccountRepository userAccountRepository;
 
     [Test]
-    public void ConstructorShouldShouldThrowArgumentNullExceptionWhenActorContextIsNull() =>
+    public void ConstructorShouldShouldThrowArgumentNullExceptionWhenActorContextIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new GetPlayerRequestHandler(logger, null, userAccountRepository));
+        Assert.Throws<ArgumentNullException>(() => new GetPlayerRequestHandler(this.logger, null, this.userAccountRepository));
+    }
 
     [Test]
-    public void ConstructorShouldShouldThrowArgumentNullExceptionWhenUserAccountRepositoryIsNull() =>
+    public void ConstructorShouldShouldThrowArgumentNullExceptionWhenUserAccountRepositoryIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new GetPlayerRequestHandler(logger, actorContext, null));
+        Assert.Throws<ArgumentNullException>(() => new GetPlayerRequestHandler(this.logger, this.actorContext, null));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new GetPlayerRequestHandler(null, actorContext, userAccountRepository));
+        Assert.Throws<ArgumentNullException>(() => new GetPlayerRequestHandler(null, this.actorContext, this.userAccountRepository));
+    }
 
     [Test]
     public async Task HandleShouldFetchUserAccountUsingActorId()
@@ -54,10 +60,10 @@ internal sealed class GetPlayerRequestHandlerTests
         var request = new GetPlayerRequest();
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
         // Assert
-        await userAccountRepository.Received(1).GetByIdAsync(actor.Id).ConfigureAwait(false);
+        await this.userAccountRepository.Received(1).GetByIdAsync(this.actor.Id).ConfigureAwait(false);
     }
 
     [Test]
@@ -67,78 +73,81 @@ internal sealed class GetPlayerRequestHandlerTests
         var request = new GetPlayerRequest();
 
         // Act
-        var response = await handler.Handle(request, default).ConfigureAwait(false);
+        var response = await this.handler.Handle(request, default).ConfigureAwait(false);
 
         using (Assert.EnterMultipleScope())
         {
             // Assert
-            Assert.That(response.Name, Is.SameAs(playerDto.Name));
-            Assert.That(response.X, Is.EqualTo(playerDto.X));
-            Assert.That(response.Y, Is.EqualTo(playerDto.Y));
+            Assert.That(response.Name, Is.SameAs(this.playerDto.Name));
+            Assert.That(response.X, Is.EqualTo(this.playerDto.X));
+            Assert.That(response.Y, Is.EqualTo(this.playerDto.Y));
         }
     }
 
     [Test]
-    public void HandleShouldThrowArgumentNullExceptionWhenRequestIsNull() =>
+    public async Task HandleShouldThrowArgumentNullExceptionWhenRequestIsNull()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => handler.Handle(null, default));
+        Assert.ThrowsAsync<ArgumentNullException>(() => this.handler.Handle(null, default));
+    }
 
     [Test]
-    public void HandleShouldThrowResourceNotFoundExceptionWhenUserAccountIsNotFound()
+    public async Task HandleShouldThrowResourceNotFoundExceptionWhenUserAccountIsNotFound()
     {
         // Arrange
         var request = new GetPlayerRequest();
 
-        userAccountRepository
-            .GetByIdAsync(actor.Id)
-            .Returns((UserAccount)null!);
+        this.userAccountRepository
+            .GetByIdAsync(this.actor.Id)
+            .Returns((UserAccount)null);
 
         // Act and assert
-        var exception = Assert.ThrowsAsync<ResourceNotFoundException>(() =>
-            handler.Handle(request, default));
+        var exception = await Assert.ThrowsAsync<ResourceNotFoundException>(() =>
+            this.handler.Handle(request, default));
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(exception!.Name, Is.EqualTo(nameof(UserAccount)));
-            Assert.That(exception.Key, Is.EqualTo(actor.Id));
+            Assert.That(exception.Name, Is.EqualTo(nameof(UserAccount)));
+            Assert.That(exception.Key, Is.EqualTo(this.actor.Id));
         }
     }
 
     [SetUp]
     public void Setup()
     {
-        logger = Substitute.For<ILogger<GetPlayerRequestHandler>>();
-        actorContext = Substitute.For<IActorContext>();
-        userAccountRepository = Substitute.For<IUserAccountRepository>();
+        this.logger = Substitute.For<ILogger<GetPlayerRequestHandler>>();
+        this.actorContext = Substitute.For<IActorContext>();
+        this.userAccountRepository = Substitute.For<IUserAccountRepository>();
 
-        actor = new Actor()
+        this.actor = new Actor()
         {
             Name = "Player",
             Id = Guid.NewGuid(),
             Type = ActorType.User,
         };
 
-        player = new Player()
+        this.player = new Player()
         {
             Name = "Player",
         };
 
-        userAccount = new UserAccount()
+        this.userAccount = new UserAccount()
         {
             Id = Guid.NewGuid(),
-            Username = player.Name,
+            Username = this.player.Name,
             EmailAddress = "test@email.com",
-            Player = player,
+            Player = this.player,
         };
 
-        playerDto = new GetPlayerRequestDto(
-            Name: player.Name,
-            X: player.X,
-            Y: player.Y);
+        this.playerDto = new GetPlayerRequestDto(
+            Name: this.player.Name,
+            X: this.player.X,
+            Y: this.player.Y);
 
-        actorContext.Actor.Returns(actor);
-        userAccountRepository.GetByIdAsync(actor.Id).Returns(userAccount);
+        this.actorContext.Actor.Returns(this.actor);
+        this.userAccountRepository.GetByIdAsync(this.actor.Id).Returns(this.userAccount);
 
-        handler = new GetPlayerRequestHandler(logger, actorContext, userAccountRepository);
+        this.handler = new GetPlayerRequestHandler(this.logger, this.actorContext, this.userAccountRepository);
     }
 }

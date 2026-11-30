@@ -29,9 +29,11 @@ internal sealed class AccessTokenHandlerTests
     private IUserSessionContext userSessionContext;
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenHttpContextAccessorIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenHttpContextAccessorIsNull()
+    {
         // Act and assert
         Assert.Throws<ArgumentNullException>(() => new AccessTokenHandler(null));
+    }
 
     [TestCase(null)]
     [TestCase("")]
@@ -40,13 +42,13 @@ internal sealed class AccessTokenHandlerTests
     {
         // Arrange
         var session = new UserSession(Guid.NewGuid(), token, DateTimeOffset.UtcNow.AddSeconds(5));
-        userSessionContext.UserSession.Returns(session);
-        serviceProvider.GetService(typeof(IUserSessionContext)).Returns(userSessionContext);
+        this.userSessionContext.UserSession.Returns(session);
+        this.serviceProvider.GetService(typeof(IUserSessionContext)).Returns(this.userSessionContext);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, "http://test");
 
         // Act
-        await client.SendAsync(request).ConfigureAwait(false);
+        await this.client.SendAsync(request).ConfigureAwait(false);
 
         // Assert
         Assert.That(request.Headers.Authorization, Is.Null);
@@ -56,12 +58,12 @@ internal sealed class AccessTokenHandlerTests
     public async Task SendAsyncShouldNotSetAuthorizationHeaderWhenHttpContextIsNull()
     {
         // Arrange
-        httpContextAccessor.HttpContext.Returns((HttpContext)null);
+        this.httpContextAccessor.HttpContext.Returns((HttpContext)null);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, "http://test");
 
         // Act
-        await client.SendAsync(request).ConfigureAwait(false);
+        await this.client.SendAsync(request).ConfigureAwait(false);
 
         // Assert
         Assert.That(request.Headers.Authorization, Is.Null);
@@ -71,12 +73,12 @@ internal sealed class AccessTokenHandlerTests
     public async Task SendAsyncShouldNotSetAuthorizationHeaderWhenRequestServicesIsNull()
     {
         // Arrange
-        httpContext.RequestServices.Returns((IServiceProvider)null);
+        this.httpContext.RequestServices.Returns((IServiceProvider)null);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, "http://test");
 
         // Act
-        await client.SendAsync(request).ConfigureAwait(false);
+        await this.client.SendAsync(request).ConfigureAwait(false);
 
         // Assert
         Assert.That(request.Headers.Authorization, Is.Null);
@@ -86,12 +88,12 @@ internal sealed class AccessTokenHandlerTests
     public async Task SendAsyncShouldNotSetAuthorizationHeaderWhenUserSessionContextIsMissing()
     {
         // Arrange
-        serviceProvider.GetService(typeof(IUserSessionContext)).Returns(null);
+        this.serviceProvider.GetService(typeof(IUserSessionContext)).Returns(null);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, "http://test");
 
         // Act
-        await client.SendAsync(request).ConfigureAwait(false);
+        await this.client.SendAsync(request).ConfigureAwait(false);
 
         // Assert
         Assert.That(request.Headers.Authorization, Is.Null);
@@ -101,13 +103,13 @@ internal sealed class AccessTokenHandlerTests
     public async Task SendAsyncShouldNotSetAuthorizationHeaderWhenUserSessionIsNull()
     {
         // Arrange
-        userSessionContext.UserSession.Returns((UserSession)null);
-        serviceProvider.GetService(typeof(IUserSessionContext)).Returns(userSessionContext);
+        this.userSessionContext.UserSession.Returns((UserSession)null);
+        this.serviceProvider.GetService(typeof(IUserSessionContext)).Returns(this.userSessionContext);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, "http://test");
 
         // Act
-        await client.SendAsync(request).ConfigureAwait(false);
+        await this.client.SendAsync(request).ConfigureAwait(false);
 
         // Assert
         Assert.That(request.Headers.Authorization, Is.Null);
@@ -118,14 +120,14 @@ internal sealed class AccessTokenHandlerTests
     {
         // Arrange
         var session = new UserSession(Guid.NewGuid(), "new-token", DateTimeOffset.UtcNow.AddSeconds(5));
-        userSessionContext.UserSession.Returns(session);
-        serviceProvider.GetService(typeof(IUserSessionContext)).Returns(userSessionContext);
+        this.userSessionContext.UserSession.Returns(session);
+        this.serviceProvider.GetService(typeof(IUserSessionContext)).Returns(this.userSessionContext);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, "http://test");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", "old-token");
 
         // Act
-        await client.SendAsync(request).ConfigureAwait(false);
+        await this.client.SendAsync(request).ConfigureAwait(false);
 
         // Assert
         Assert.That(request.Headers.Authorization.Parameter, Is.EqualTo("new-token"));
@@ -136,13 +138,13 @@ internal sealed class AccessTokenHandlerTests
     {
         // Arrange
         var session = new UserSession(Guid.NewGuid(), "valid-token", DateTimeOffset.UtcNow.AddSeconds(5));
-        userSessionContext.UserSession.Returns(session);
-        serviceProvider.GetService(typeof(IUserSessionContext)).Returns(userSessionContext);
+        this.userSessionContext.UserSession.Returns(session);
+        this.serviceProvider.GetService(typeof(IUserSessionContext)).Returns(this.userSessionContext);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, "http://test");
 
         // Act
-        await client.SendAsync(request).ConfigureAwait(false);
+        await this.client.SendAsync(request).ConfigureAwait(false);
 
         using (Assert.EnterMultipleScope())
         {
@@ -156,33 +158,35 @@ internal sealed class AccessTokenHandlerTests
     public void SetUp()
     {
         // Arrange
-        httpContextAccessor = Substitute.For<IHttpContextAccessor>();
-        httpContext = Substitute.For<HttpContext>();
-        serviceProvider = Substitute.For<IServiceProvider>();
-        userSessionContext = Substitute.For<IUserSessionContext>();
+        this.httpContextAccessor = Substitute.For<IHttpContextAccessor>();
+        this.httpContext = Substitute.For<HttpContext>();
+        this.serviceProvider = Substitute.For<IServiceProvider>();
+        this.userSessionContext = Substitute.For<IUserSessionContext>();
 
-        httpContextAccessor.HttpContext.Returns(httpContext);
-        httpContext.RequestServices.Returns(serviceProvider);
+        this.httpContextAccessor.HttpContext.Returns(this.httpContext);
+        this.httpContext.RequestServices.Returns(this.serviceProvider);
 
-        handler = new AccessTokenHandler(httpContextAccessor)
+        this.handler = new AccessTokenHandler(this.httpContextAccessor)
         {
             InnerHandler = new TestHttpMessageHandler()
         };
 
-        client = new HttpClient(handler);
+        this.client = new HttpClient(this.handler);
     }
 
     [TearDown]
     public void TearDown()
     {
-        client.Dispose();
-        handler.Dispose();
-        userSessionContext.Dispose();
+        this.client.Dispose();
+        this.handler.Dispose();
+        this.userSessionContext.Dispose();
     }
 
     private sealed class TestHttpMessageHandler : HttpMessageHandler
     {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
+        }
     }
 }

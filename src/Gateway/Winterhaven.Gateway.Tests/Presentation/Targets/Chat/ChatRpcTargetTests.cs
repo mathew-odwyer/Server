@@ -97,34 +97,37 @@ internal sealed class ChatRpcTargetTests
     }
 
     [Test]
-    public void SendMessageAsyncShouldThrowArgumentNullExceptionWhenParameterIsNull()
+    public async Task SendMessageAsyncShouldThrowArgumentNullExceptionWhenParameterIsNull()
     {
-        // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => this.target.SendMessageAsync(null, CancellationToken.None));
+        await
+                // Act and assert
+                Assert.ThrowsAsync<ArgumentNullException>(() => this.target.SendMessageAsync(null, CancellationToken.None));
     }
 
     [Test]
-    public void SendMessageAsyncShouldThrowAuthorizationExceptionWhenUserSessionIsNotAuthenticated()
+    public async Task SendMessageAsyncShouldThrowAuthorizationExceptionWhenUserSessionIsNotAuthenticated()
     {
         // Arrange
         var parameters = new ChatSendMessageRpcParameters("test");
 
         this.userSessionContext.IsAuthenticated.Returns(false);
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<AuthorizationException>(() => this.target.SendMessageAsync(parameters, CancellationToken.None));
+                // Act and assert
+                Assert.ThrowsAsync<AuthorizationException>(() => this.target.SendMessageAsync(parameters, CancellationToken.None));
     }
 
     [Test]
-    public void SendMessageAsyncShouldThrowAuthorizationExceptionWhenUserSessionIsNull()
+    public async Task SendMessageAsyncShouldThrowAuthorizationExceptionWhenUserSessionIsNull()
     {
         // Arrange
         var parameters = new ChatSendMessageRpcParameters("test");
 
         this.userSessionContext.UserSession.Returns((UserSession)null);
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<AuthorizationException>(() => this.target.SendMessageAsync(parameters));
+                // Act and assert
+                Assert.ThrowsAsync<AuthorizationException>(() => this.target.SendMessageAsync(parameters));
     }
 
     [SetUp]

@@ -65,19 +65,20 @@ internal sealed class RefreshTokenRequestHandlerTests
         await this.handler.Handle(request, default).ConfigureAwait(false);
 
         // Assert
-        Assert.That(addedSession!.IsRevoked, Is.False);
+        Assert.That(addedSession.IsRevoked, Is.False);
     }
 
     [Test]
-    public void HandleShouldThrowResourceNotFoundExceptionWhenUserAccountRepositoryReturnsNull()
+    public async Task HandleShouldThrowResourceNotFoundExceptionWhenUserAccountRepositoryReturnsNull()
     {
         // Arrange
         var request = new RefreshTokenRequest(RefreshToken: this.userToken.RefreshToken);
 
         this.userAccountRepository.GetByIdAsync(this.actor.Id).ReturnsNull();
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<ResourceNotFoundException>(() => this.handler.Handle(request, default));
+                // Act and assert
+                Assert.ThrowsAsync<ResourceNotFoundException>(() => this.handler.Handle(request, default));
     }
 
     [Test]
@@ -162,7 +163,7 @@ internal sealed class RefreshTokenRequestHandlerTests
     }
 
     [Test]
-    public void HandleShouldThrowUnauthorizedExceptionWhenGetActiveSessionAsyncReturnsExpiredRefreshToken()
+    public async Task HandleShouldThrowUnauthorizedExceptionWhenGetActiveSessionAsyncReturnsExpiredRefreshToken()
     {
         // Arrange
         var request = new RefreshTokenRequest(
@@ -176,13 +177,14 @@ internal sealed class RefreshTokenRequestHandlerTests
         };
 
         this.userSessionTokenRepository.GetActiveSessionAsync(this.userAccount.Id, default).Returns(userSessionToken);
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<AuthorizationException>(() => this.handler.Handle(request, default));
+                // Act and assert
+                Assert.ThrowsAsync<AuthorizationException>(() => this.handler.Handle(request, default));
     }
 
     [Test]
-    public void HandleShouldThrowUnauthorizedExceptionWhenGetActiveSessionAsyncReturnsIncorrectHashedRefreshToken()
+    public async Task HandleShouldThrowUnauthorizedExceptionWhenGetActiveSessionAsyncReturnsIncorrectHashedRefreshToken()
     {
         // Arrange
         var request = new RefreshTokenRequest(
@@ -195,22 +197,24 @@ internal sealed class RefreshTokenRequestHandlerTests
         };
 
         this.userSessionTokenRepository.GetActiveSessionAsync(this.userAccount.Id, default).Returns(userSessionToken);
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<AuthorizationException>(() => this.handler.Handle(request, default));
+                // Act and assert
+                Assert.ThrowsAsync<AuthorizationException>(() => this.handler.Handle(request, default));
     }
 
     [Test]
-    public void HandleShouldThrowUnauthorizedExceptionWhenGetActiveSessionAsyncReturnsNull()
+    public async Task HandleShouldThrowUnauthorizedExceptionWhenGetActiveSessionAsyncReturnsNull()
     {
         // Arrange
         var request = new RefreshTokenRequest(
             RefreshToken: this.userToken.RefreshToken);
 
         this.userSessionTokenRepository.GetActiveSessionAsync(this.userAccount.Id, default).ReturnsNull();
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<AuthorizationException>(() => this.handler.Handle(request, default));
+                // Act and assert
+                Assert.ThrowsAsync<AuthorizationException>(() => this.handler.Handle(request, default));
     }
 
     [Test]
@@ -281,10 +285,11 @@ internal sealed class RefreshTokenRequestHandlerTests
     }
 
     [Test]
-    public void HandleShouldThrowArgumentNullExceptionWhenRequestIsNull()
+    public async Task HandleShouldThrowArgumentNullExceptionWhenRequestIsNull()
     {
-        // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => this.handler.Handle(null, default));
+        await
+                // Act and assert
+                Assert.ThrowsAsync<ArgumentNullException>(() => this.handler.Handle(null, default));
     }
 
     [Test]
@@ -306,16 +311,17 @@ internal sealed class RefreshTokenRequestHandlerTests
     }
 
     [Test]
-    public void HandleShouldThrowUnauthorizedExceptionWhenSaveAsyncThrowsDatabaseUpdateConcurrencyException()
+    public async Task HandleShouldThrowUnauthorizedExceptionWhenSaveAsyncThrowsDatabaseUpdateConcurrencyException()
     {
         // Arrange
         var request = new RefreshTokenRequest(
             RefreshToken: this.userToken.RefreshToken);
 
         this.unitOfWork.SaveAsync(default).ThrowsAsync<EntityPersistenceException>();
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<AuthorizationException>(() => this.handler.Handle(request, default));
+                // Act and assert
+                Assert.ThrowsAsync<AuthorizationException>(() => this.handler.Handle(request, default));
     }
 
     [Test]
@@ -379,7 +385,7 @@ internal sealed class RefreshTokenRequestHandlerTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(addedSession, Is.Not.Null, "Expected a UserSessionToken to be added.");
-            Assert.That(addedSession!.UserAccount, Is.SameAs(this.userAccount), "UserAccountId does not match.");
+            Assert.That(addedSession.UserAccount, Is.SameAs(this.userAccount), "UserAccountId does not match.");
             Assert.That(addedSession.HashedRefreshToken, Is.EqualTo(expectedHashedRefreshToken), "HashedRefreshToken does not match.");
             Assert.That(
                 addedSession.AccessTokenExpirationDate,

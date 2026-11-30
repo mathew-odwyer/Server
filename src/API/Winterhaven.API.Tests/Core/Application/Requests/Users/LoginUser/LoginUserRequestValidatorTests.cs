@@ -10,7 +10,10 @@ internal sealed class LoginUserRequestValidatorTests
     private LoginUserRequestValidator validator;
 
     [SetUp]
-    public void Setup() => validator = new LoginUserRequestValidator();
+    public void Setup()
+    {
+        this.validator = new LoginUserRequestValidator();
+    }
 
     [TestCase(null)]
     [TestCase("")]
@@ -23,7 +26,7 @@ internal sealed class LoginUserRequestValidatorTests
             Password: password);
 
         // Act
-        var result = validator.TestValidate(request);
+        var result = this.validator.TestValidate(request);
 
         // Assert
         result.ShouldHaveValidationErrorFor(x => x.Password);
@@ -40,7 +43,7 @@ internal sealed class LoginUserRequestValidatorTests
             Password: "password");
 
         // Act
-        var result = validator.TestValidate(request);
+        var result = this.validator.TestValidate(request);
 
         // Assert
         result.ShouldHaveValidationErrorFor(x => x.Username);
@@ -55,7 +58,7 @@ internal sealed class LoginUserRequestValidatorTests
             Password: "password");
 
         // Act
-        var result = validator.TestValidate(request);
+        var result = this.validator.TestValidate(request);
 
         // Assert
         result.ShouldNotHaveValidationErrorFor(x => x.Password);
@@ -70,7 +73,7 @@ internal sealed class LoginUserRequestValidatorTests
             Password: "password");
 
         // Act
-        var result = validator.TestValidate(request);
+        var result = this.validator.TestValidate(request);
 
         // Assert
         result.ShouldNotHaveValidationErrorFor(x => x.Username);

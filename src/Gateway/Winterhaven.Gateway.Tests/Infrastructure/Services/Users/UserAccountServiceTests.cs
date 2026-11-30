@@ -35,34 +35,46 @@ internal sealed class UserAccountServiceTests
     private IUserTokenParser userTokenParser;
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new UserAccountService(null, userAccountClient, userSessionManager, userSessionContext, userTokenParser, messageBus));
+        Assert.Throws<ArgumentNullException>(() => new UserAccountService(null, this.userAccountClient, this.userSessionManager, this.userSessionContext, this.userTokenParser, this.messageBus));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenMessageBusIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenMessageBusIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new UserAccountService(logger, userAccountClient, userSessionManager, userSessionContext, userTokenParser, null));
+        Assert.Throws<ArgumentNullException>(() => new UserAccountService(this.logger, this.userAccountClient, this.userSessionManager, this.userSessionContext, this.userTokenParser, null));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenUserAccountClientIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenUserAccountClientIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new UserAccountService(logger, null, userSessionManager, userSessionContext, userTokenParser, messageBus));
+        Assert.Throws<ArgumentNullException>(() => new UserAccountService(this.logger, null, this.userSessionManager, this.userSessionContext, this.userTokenParser, this.messageBus));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenUserSessionContextIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenUserSessionContextIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new UserAccountService(logger, userAccountClient, userSessionManager, null, userTokenParser, messageBus));
+        Assert.Throws<ArgumentNullException>(() => new UserAccountService(this.logger, this.userAccountClient, this.userSessionManager, null, this.userTokenParser, this.messageBus));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenuserSessionManagerIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenuserSessionManagerIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new UserAccountService(logger, userAccountClient, null, userSessionContext, userTokenParser, messageBus));
+        Assert.Throws<ArgumentNullException>(() => new UserAccountService(this.logger, this.userAccountClient, null, this.userSessionContext, this.userTokenParser, this.messageBus));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenUserTokenParserIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenUserTokenParserIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new UserAccountService(logger, userAccountClient, userSessionManager, userSessionContext, null, messageBus));
+        Assert.Throws<ArgumentNullException>(() => new UserAccountService(this.logger, this.userAccountClient, this.userSessionManager, this.userSessionContext, null, this.messageBus));
+    }
 
     [Test]
     public async Task LoginAsyncShouldCancelWhenUserAccountClientLoginAsyncCancels()
@@ -71,7 +83,7 @@ internal sealed class UserAccountServiceTests
         const string username = "test-user";
         const string password = "MyCoolPassword";
 
-        userAccountClient.LoginUserAsync(
+        this.userAccountClient.LoginUserAsync(
             Arg.Is<LoginUserRequestDto>(dto =>
                 dto.Username == username &&
                 dto.Password == password),
@@ -80,10 +92,10 @@ internal sealed class UserAccountServiceTests
                 RefreshToken: "refreshToken")));
 
         // Act
-        await userAccountService.LoginAsync(username, password, new CancellationToken(true)).ConfigureAwait(false);
+        await this.userAccountService.LoginAsync(username, password, new CancellationToken(true)).ConfigureAwait(false);
 
         // Assert
-        await userAccountClient.Received(1).LoginUserAsync(
+        await this.userAccountClient.Received(1).LoginUserAsync(
             Arg.Is<LoginUserRequestDto>(dto =>
                 dto.Username == username &&
                 dto.Password == password),
@@ -98,21 +110,21 @@ internal sealed class UserAccountServiceTests
         const string username = "test-user";
         const string password = "MyCoolPassword";
 
-        userSessionManager.InvalidateUserSession();
-        userSessionContext.IsAuthenticated.Returns(false);
+        this.userSessionManager.InvalidateUserSession();
+        this.userSessionContext.IsAuthenticated.Returns(false);
 
         var testSession = new UserSession(
             UserAccountId: Guid.NewGuid(),
             AccessToken: "accessToken",
             ExpiresAt: DateTimeOffset.UtcNow.AddMinutes(15));
 
-        userTokenParser.ParseUserToken("accessToken").Returns(testSession);
+        this.userTokenParser.ParseUserToken("accessToken").Returns(testSession);
 
         // Act
-        await userAccountService.LoginAsync(username, password).ConfigureAwait(false);
+        await this.userAccountService.LoginAsync(username, password).ConfigureAwait(false);
 
         // Assert
-        await messageBus.Received(1).PublishAsync(
+        await this.messageBus.Received(1).PublishAsync(
             Arg.Is<UserLoggedInEvent>(msg =>
                 msg.UserAccountId == testSession.UserAccountId &&
                 msg.AccessToken == testSession.AccessToken),
@@ -127,7 +139,7 @@ internal sealed class UserAccountServiceTests
         const string username = "test-user";
         const string password = "MyCoolPassword";
 
-        userAccountClient.LoginUserAsync(
+        this.userAccountClient.LoginUserAsync(
             Arg.Is<LoginUserRequestDto>(dto =>
                 dto.Username == username &&
                 dto.Password == password),
@@ -136,10 +148,10 @@ internal sealed class UserAccountServiceTests
                 RefreshToken: "refreshToken")));
 
         // Act
-        await userAccountService.LoginAsync(username, password).ConfigureAwait(false);
+        await this.userAccountService.LoginAsync(username, password).ConfigureAwait(false);
 
         // Assert
-        await userAccountClient.Received(1).LoginUserAsync(
+        await this.userAccountClient.Received(1).LoginUserAsync(
             Arg.Is<LoginUserRequestDto>(dto =>
                 dto.Username == username &&
                 dto.Password == password),
@@ -151,30 +163,30 @@ internal sealed class UserAccountServiceTests
     public async Task LoginAsyncShouldInvokeuserSessionManagerAuthenticateWhenUserIsNotAuthenticated()
     {
         // Arrange
-        userSessionContext.IsAuthenticated.Returns(false);
+        this.userSessionContext.IsAuthenticated.Returns(false);
 
         // Act
-        await userAccountService.LoginAsync("user", "password").ConfigureAwait(false);
+        await this.userAccountService.LoginAsync("user", "password").ConfigureAwait(false);
 
         // Assert
-        userSessionManager.Received(1).EstablishUserSession(
+        this.userSessionManager.Received(1).EstablishUserSession(
             Arg.Is<UserSession>(x =>
-                x.UserAccountId == userSession.UserAccountId &&
-                x.AccessToken == userSession.AccessToken &&
-                x.ExpiresAt == userSession.ExpiresAt));
+                x.UserAccountId == this.userSession.UserAccountId &&
+                x.AccessToken == this.userSession.AccessToken &&
+                x.ExpiresAt == this.userSession.ExpiresAt));
     }
 
     [Test]
     public async Task LoginAsyncShouldInvokeUserTokenParseParseUserTokenWhenUserIsNotAuthenticated()
     {
         // Arrange
-        userSessionContext.IsAuthenticated.Returns(false);
+        this.userSessionContext.IsAuthenticated.Returns(false);
 
         // Act
-        await userAccountService.LoginAsync("user", "password").ConfigureAwait(false);
+        await this.userAccountService.LoginAsync("user", "password").ConfigureAwait(false);
 
         // Assert
-        userTokenParser.Received(1).ParseUserToken("accessToken");
+        this.userTokenParser.Received(1).ParseUserToken("accessToken");
     }
 
     [Test]
@@ -184,7 +196,7 @@ internal sealed class UserAccountServiceTests
         const string username = "user";
         const string password = "MyCoolPassword";
 
-        userAccountClient.LoginUserAsync(Arg.Is<LoginUserRequestDto>(
+        this.userAccountClient.LoginUserAsync(Arg.Is<LoginUserRequestDto>(
             dto =>
                 dto.Username == username &&
                 dto.Password == password),
@@ -193,63 +205,82 @@ internal sealed class UserAccountServiceTests
                 RefreshToken: "refreshToken")));
 
         // Act
-        var response = await userAccountService.LoginAsync(username, password).ConfigureAwait(false);
+        var response = await this.userAccountService.LoginAsync(username, password).ConfigureAwait(false);
 
         // Assert
         Assert.That(response.RefreshToken, Is.EqualTo("refreshToken"));
     }
 
     [Test]
-    public void LoginAsyncShouldThrowArgumentExceptionWhenPasswordIsEmpty() =>
+    public async Task LoginAsyncShouldThrowArgumentExceptionWhenPasswordIsEmpty()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentException>(() => userAccountService.LoginAsync("user", string.Empty));
+        Assert.ThrowsAsync<ArgumentException>(() => this.userAccountService.LoginAsync("user", string.Empty));
+    }
 
     [Test]
-    public void LoginAsyncShouldThrowArgumentExceptionWhenPasswordIsWhiteSpace() =>
+    public async Task LoginAsyncShouldThrowArgumentExceptionWhenPasswordIsWhiteSpace()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentException>(() => userAccountService.LoginAsync("user", "\r\t\n "));
+        Assert.ThrowsAsync<ArgumentException>(() => this.userAccountService.LoginAsync("user", "\r\t\n "));
+    }
 
     [Test]
-    public void LoginAsyncShouldThrowArgumentExceptionWhenUsernameIsEmpty() =>
+    public async Task LoginAsyncShouldThrowArgumentExceptionWhenUsernameIsEmpty()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentException>(() => userAccountService.LoginAsync(string.Empty, "password"));
+        Assert.ThrowsAsync<ArgumentException>(() => this.userAccountService.LoginAsync(string.Empty, "password"));
+    }
 
     [Test]
-    public void LoginAsyncShouldThrowArgumentExceptionWhenUsernameIsWhiteSpace() =>
+    public async Task LoginAsyncShouldThrowArgumentExceptionWhenUsernameIsWhiteSpace()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentException>(() => userAccountService.LoginAsync("\r\t\n ", "password"));
+        Assert.ThrowsAsync<ArgumentException>(() => this.userAccountService.LoginAsync("\r\t\n ", "password"));
+    }
 
     [Test]
-    public void LoginAsyncShouldThrowArgumentNullExceptionWhenPasswordIsNull() =>
+    public async Task LoginAsyncShouldThrowArgumentNullExceptionWhenPasswordIsNull()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => userAccountService.LoginAsync("user", null));
+        Assert.ThrowsAsync<ArgumentNullException>(() => this.userAccountService.LoginAsync("user", null));
+    }
 
     [Test]
-    public void LoginAsyncShouldThrowArgumentNullExceptionWhenUsernameIsNull() =>
+    public async Task LoginAsyncShouldThrowArgumentNullExceptionWhenUsernameIsNull()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => userAccountService.LoginAsync(null, "password"));
+        Assert.ThrowsAsync<ArgumentNullException>(() => this.userAccountService.LoginAsync(null, "password"));
+    }
 
     [Test]
-    public void LoginAsyncShouldThrowAuthenticationExceptionWhenuserSessionManagerIsAuthenticatedIsTrue()
+    public async Task LoginAsyncShouldThrowAuthenticationExceptionWhenuserSessionManagerIsAuthenticatedIsTrue()
     {
         // Arrange
-        userSessionContext.IsAuthenticated.Returns(true);
+        this.userSessionContext.IsAuthenticated.Returns(true);
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<AuthorizationException>(() => userAccountService.LoginAsync("user", "password"));
+                // Act and assert
+                Assert.ThrowsAsync<AuthorizationException>(() => this.userAccountService.LoginAsync("user", "password"));
     }
 
     [Test]
     public async Task LogoutAsyncShouldInvalidateUserSessionWhenUserIsAuthenticated()
     {
         // Arrange
-        userSessionContext.IsAuthenticated.Returns(true);
+        this.userSessionContext.IsAuthenticated.Returns(true);
 
         // Act
-        await userAccountService.LogoutAsync().ConfigureAwait(false);
+        await this.userAccountService.LogoutAsync().ConfigureAwait(false);
 
         // Assert
-        userSessionManager.Received(1).InvalidateUserSession();
+        this.userSessionManager.Received(1).InvalidateUserSession();
     }
 
     [Test]
@@ -259,26 +290,26 @@ internal sealed class UserAccountServiceTests
         const string username = "user";
         const string password = "MyCoolPassword";
 
-        userSessionManager.InvalidateUserSession();
-        userSessionContext.IsAuthenticated.Returns(false);
+        this.userSessionManager.InvalidateUserSession();
+        this.userSessionContext.IsAuthenticated.Returns(false);
 
         var testSession = new UserSession(
             UserAccountId: Guid.NewGuid(),
             AccessToken: "accessToken",
             ExpiresAt: DateTimeOffset.UtcNow.AddMinutes(15));
 
-        userTokenParser.ParseUserToken("accessToken").Returns(testSession);
+        this.userTokenParser.ParseUserToken("accessToken").Returns(testSession);
 
-        await userAccountService.LoginAsync(username, password).ConfigureAwait(false);
+        await this.userAccountService.LoginAsync(username, password).ConfigureAwait(false);
 
-        userSessionContext.IsAuthenticated.Returns(true);
-        userSessionContext.UserSession.Returns(testSession);
+        this.userSessionContext.IsAuthenticated.Returns(true);
+        this.userSessionContext.UserSession.Returns(testSession);
 
         // Act
-        await userAccountService.LogoutAsync().ConfigureAwait(false);
+        await this.userAccountService.LogoutAsync().ConfigureAwait(false);
 
         // Assert
-        await messageBus.Received(1).PublishAsync(
+        await this.messageBus.Received(1).PublishAsync(
             Arg.Is<UserLoggedOutEvent>(msg =>
                 msg.UserAccountId == testSession.UserAccountId &&
                 msg.AccessToken == "accessToken"),
@@ -290,29 +321,29 @@ internal sealed class UserAccountServiceTests
     public async Task LogoutAsyncShouldInvokeUserAccountClientLogoutUserAsyncWhenUserIsAuthenticated()
     {
         // Arrange
-        userSessionContext.IsAuthenticated.Returns(true);
+        this.userSessionContext.IsAuthenticated.Returns(true);
 
         // Act
-        await userAccountService.LogoutAsync().ConfigureAwait(false);
+        await this.userAccountService.LogoutAsync().ConfigureAwait(false);
 
         // Assert
-        await userAccountClient.Received(1).LogoutUserAsync(Arg.Is<CancellationToken>(ct => !ct.IsCancellationRequested)).ConfigureAwait(false);
+        await this.userAccountClient.Received(1).LogoutUserAsync(Arg.Is<CancellationToken>(ct => !ct.IsCancellationRequested)).ConfigureAwait(false);
     }
 
     [Test]
     public async Task LogoutAsyncShouldPassCancellationTokenToUserAccountClient()
     {
         // Arrange
-        userSessionContext.IsAuthenticated.Returns(true);
+        this.userSessionContext.IsAuthenticated.Returns(true);
 
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync().ConfigureAwait(false);
 
         // Act
-        await userAccountService.LogoutAsync(cts.Token).ConfigureAwait(false);
+        await this.userAccountService.LogoutAsync(cts.Token).ConfigureAwait(false);
 
         // Assert
-        await userAccountClient.Received(1)
+        await this.userAccountClient.Received(1)
             .LogoutUserAsync(Arg.Is<CancellationToken>(ct => ct.IsCancellationRequested))
             .ConfigureAwait(false);
     }
@@ -321,29 +352,29 @@ internal sealed class UserAccountServiceTests
     public async Task LogoutAsyncShouldReturnImmediatelyWhenUserIsNotAuthenticated()
     {
         // Arrange
-        userSessionContext.IsAuthenticated.Returns(false);
+        this.userSessionContext.IsAuthenticated.Returns(false);
 
         // Act
-        await userAccountService.LogoutAsync().ConfigureAwait(false);
+        await this.userAccountService.LogoutAsync().ConfigureAwait(false);
 
         // Assert
-        await userAccountClient.DidNotReceive().LogoutUserAsync(Arg.Any<CancellationToken>()).ConfigureAwait(false);
-        userSessionManager.DidNotReceive().InvalidateUserSession();
+        await this.userAccountClient.DidNotReceive().LogoutUserAsync(Arg.Any<CancellationToken>()).ConfigureAwait(false);
+        this.userSessionManager.DidNotReceive().InvalidateUserSession();
     }
 
     [Test]
     public async Task LogoutAsyncShouldReturnImmediatelyWhenUserSessionIsNull()
     {
         // Arrange
-        userSessionContext.IsAuthenticated.Returns(true);
-        userSessionContext.UserSession.Returns((UserSession)null);
+        this.userSessionContext.IsAuthenticated.Returns(true);
+        this.userSessionContext.UserSession.Returns((UserSession)null);
 
         // Act
-        await userAccountService.LogoutAsync().ConfigureAwait(false);
+        await this.userAccountService.LogoutAsync().ConfigureAwait(false);
 
         // Assert
-        await userAccountClient.DidNotReceive().LogoutUserAsync(Arg.Any<CancellationToken>()).ConfigureAwait(false);
-        userSessionManager.DidNotReceive().InvalidateUserSession();
+        await this.userAccountClient.DidNotReceive().LogoutUserAsync(Arg.Any<CancellationToken>()).ConfigureAwait(false);
+        this.userSessionManager.DidNotReceive().InvalidateUserSession();
     }
 
     [Test]
@@ -352,9 +383,9 @@ internal sealed class UserAccountServiceTests
         // Arrange
         const string refreshToken = "refreshToken";
 
-        userSessionContext.IsAuthenticated.Returns(true);
+        this.userSessionContext.IsAuthenticated.Returns(true);
 
-        userAccountClient.RefreshTokenAsync(
+        this.userAccountClient.RefreshTokenAsync(
             Arg.Is<RefreshTokenRequestDto>(dto =>
                 dto.RefreshToken == refreshToken),
             Arg.Any<CancellationToken>()).Returns(Task.FromResult(new RefreshTokenResponseDto(
@@ -362,10 +393,10 @@ internal sealed class UserAccountServiceTests
                 RefreshToken: "refreshToken")));
 
         // Act
-        await userAccountService.RefreshTokenAsync(refreshToken, new CancellationToken(true)).ConfigureAwait(false);
+        await this.userAccountService.RefreshTokenAsync(refreshToken, new CancellationToken(true)).ConfigureAwait(false);
 
         // Assert
-        await userAccountClient.Received(1).RefreshTokenAsync(
+        await this.userAccountClient.Received(1).RefreshTokenAsync(
             Arg.Is<RefreshTokenRequestDto>(dto =>
                 dto.RefreshToken == refreshToken),
             Arg.Is<CancellationToken>(ct => ct.IsCancellationRequested)
@@ -377,13 +408,13 @@ internal sealed class UserAccountServiceTests
     {
         // Arrange
         const string refreshToken = "myRefreshToken";
-        userSessionContext.IsAuthenticated.Returns(true);
+        this.userSessionContext.IsAuthenticated.Returns(true);
 
         // Act
-        await userAccountService.RefreshTokenAsync(refreshToken).ConfigureAwait(false);
+        await this.userAccountService.RefreshTokenAsync(refreshToken).ConfigureAwait(false);
 
         // Assert
-        await userAccountClient.Received(1).RefreshTokenAsync(
+        await this.userAccountClient.Received(1).RefreshTokenAsync(
             Arg.Is<RefreshTokenRequestDto>(dto => dto.RefreshToken == refreshToken),
             Arg.Is<CancellationToken>(ct => !ct.IsCancellationRequested)
         ).ConfigureAwait(false);
@@ -393,26 +424,26 @@ internal sealed class UserAccountServiceTests
     public async Task RefreshTokenAsyncShouldInvokeUserSessionManagerRefreshUserSessionWithParsedSession()
     {
         // Arrange
-        userSessionContext.IsAuthenticated.Returns(true);
+        this.userSessionContext.IsAuthenticated.Returns(true);
 
         var newSession = new UserSession(
             UserAccountId: Guid.NewGuid(),
             AccessToken: "newAccessToken",
             ExpiresAt: DateTimeOffset.UtcNow.AddMinutes(15));
 
-        userAccountClient.RefreshTokenAsync(
+        this.userAccountClient.RefreshTokenAsync(
             Arg.Any<RefreshTokenRequestDto>(),
             Arg.Any<CancellationToken>()).Returns(Task.FromResult(new RefreshTokenResponseDto(
                 AccessToken: "newAccessToken",
                 RefreshToken: "newRefreshToken")));
 
-        userTokenParser.ParseUserToken("newAccessToken").Returns(newSession);
+        this.userTokenParser.ParseUserToken("newAccessToken").Returns(newSession);
 
         // Act
-        await userAccountService.RefreshTokenAsync("refreshToken").ConfigureAwait(false);
+        await this.userAccountService.RefreshTokenAsync("refreshToken").ConfigureAwait(false);
 
         // Assert
-        userSessionManager.Received(1).RefreshUserSession(
+        this.userSessionManager.Received(1).RefreshUserSession(
             Arg.Is<UserSession>(x =>
                 x.UserAccountId == newSession.UserAccountId &&
                 x.AccessToken == newSession.AccessToken &&
@@ -423,74 +454,85 @@ internal sealed class UserAccountServiceTests
     public async Task RefreshTokenAsyncShouldInvokeUserTokenParserParseUserTokenWithAccessTokenFromResponse()
     {
         // Arrange
-        userSessionContext.IsAuthenticated.Returns(true);
+        this.userSessionContext.IsAuthenticated.Returns(true);
 
-        userAccountClient.RefreshTokenAsync(
+        this.userAccountClient.RefreshTokenAsync(
             Arg.Any<RefreshTokenRequestDto>(),
             Arg.Any<CancellationToken>()).Returns(Task.FromResult(new RefreshTokenResponseDto(
                 AccessToken: "newAccessToken",
                 RefreshToken: "newRefreshToken")));
 
         // Act
-        await userAccountService.RefreshTokenAsync("refreshToken").ConfigureAwait(false);
+        await this.userAccountService.RefreshTokenAsync("refreshToken").ConfigureAwait(false);
 
         // Assert
-        userTokenParser.Received(1).ParseUserToken("newAccessToken");
+        this.userTokenParser.Received(1).ParseUserToken("newAccessToken");
     }
 
     [Test]
     public async Task RefreshTokenAsyncShouldReturnRefreshTokenFromResponse()
     {
         // Arrange
-        userSessionContext.IsAuthenticated.Returns(true);
+        this.userSessionContext.IsAuthenticated.Returns(true);
 
-        userAccountClient.RefreshTokenAsync(
+        this.userAccountClient.RefreshTokenAsync(
             Arg.Any<RefreshTokenRequestDto>(),
             Arg.Any<CancellationToken>()).Returns(Task.FromResult(new RefreshTokenResponseDto(
                 AccessToken: "newAccessToken",
                 RefreshToken: "newRefreshToken")));
 
         // Act
-        var response = await userAccountService.RefreshTokenAsync("refreshToken").ConfigureAwait(false);
+        var response = await this.userAccountService.RefreshTokenAsync("refreshToken").ConfigureAwait(false);
 
         // Assert
         Assert.That(response.RefreshToken, Is.EqualTo("newRefreshToken"));
     }
 
     [Test]
-    public void RefreshTokenAsyncShouldThrowArgumentExceptionWhenRefreshTokenIsEmpty() =>
-        // Act and assert
-        Assert.ThrowsAsync<ArgumentException>(() => userAccountService.RefreshTokenAsync(string.Empty));
-
-    [Test]
-    public void RefreshTokenAsyncShouldThrowArgumentExceptionWhenRefreshTokenIsWhiteSpace() =>
-        // Act and assert
-        Assert.ThrowsAsync<ArgumentException>(() => userAccountService.RefreshTokenAsync("\r\t\n "));
-
-    [Test]
-    public void RefreshTokenAsyncShouldThrowArgumentNullExceptionWhenRefreshTokenIsNull() =>
-        // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => userAccountService.RefreshTokenAsync(null));
-
-    [Test]
-    public void RefreshTokenAsyncShouldThrowAuthorizationExceptionWhenUserIsNotAuthenticated()
+    public async Task RefreshTokenAsyncShouldThrowArgumentExceptionWhenRefreshTokenIsEmpty()
     {
-        // Arrange
-        userSessionContext.IsAuthenticated.Returns(false);
-
+        await
         // Act and assert
-        Assert.ThrowsAsync<AuthorizationException>(() => userAccountService.RefreshTokenAsync("refreshToken"));
+        Assert.ThrowsAsync<ArgumentException>(() => this.userAccountService.RefreshTokenAsync(string.Empty));
     }
 
     [Test]
-    public void RefreshTokenAsyncShouldThrowAuthorizationExceptionWhenUserSessionIsNull()
+    public async Task RefreshTokenAsyncShouldThrowArgumentExceptionWhenRefreshTokenIsWhiteSpace()
+    {
+        await
+        // Act and assert
+        Assert.ThrowsAsync<ArgumentException>(() => this.userAccountService.RefreshTokenAsync("\r\t\n "));
+    }
+
+    [Test]
+    public async Task RefreshTokenAsyncShouldThrowArgumentNullExceptionWhenRefreshTokenIsNull()
+    {
+        await
+        // Act and assert
+        Assert.ThrowsAsync<ArgumentNullException>(() => this.userAccountService.RefreshTokenAsync(null));
+    }
+
+    [Test]
+    public async Task RefreshTokenAsyncShouldThrowAuthorizationExceptionWhenUserIsNotAuthenticated()
     {
         // Arrange
-        userSessionContext.IsAuthenticated.Returns(true);
-        userSessionContext.UserSession.Returns((UserSession)null);
+        this.userSessionContext.IsAuthenticated.Returns(false);
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<AuthorizationException>(() => userAccountService.RefreshTokenAsync("refreshToken"));
+                // Act and assert
+                Assert.ThrowsAsync<AuthorizationException>(() => this.userAccountService.RefreshTokenAsync("refreshToken"));
+    }
+
+    [Test]
+    public async Task RefreshTokenAsyncShouldThrowAuthorizationExceptionWhenUserSessionIsNull()
+    {
+        // Arrange
+        this.userSessionContext.IsAuthenticated.Returns(true);
+        this.userSessionContext.UserSession.Returns((UserSession)null);
+        await
+
+                // Act and assert
+                Assert.ThrowsAsync<AuthorizationException>(() => this.userAccountService.RefreshTokenAsync("refreshToken"));
     }
 
     [Test]
@@ -502,10 +544,10 @@ internal sealed class UserAccountServiceTests
         const string emailAddress = "user@email.com";
 
         // Act
-        await userAccountService.RegisterAsync(username, password, emailAddress, new CancellationToken(true)).ConfigureAwait(false);
+        await this.userAccountService.RegisterAsync(username, password, emailAddress, new CancellationToken(true)).ConfigureAwait(false);
 
         // Assert
-        await userAccountClient.Received(1).RegisterUserAsync(
+        await this.userAccountClient.Received(1).RegisterUserAsync(
             Arg.Is<RegisterUserRequestDto>(dto =>
                 dto.Username == username &&
                 dto.Password == password &&
@@ -523,10 +565,10 @@ internal sealed class UserAccountServiceTests
         const string emailAddress = "user@email.com";
 
         // Act
-        await userAccountService.RegisterAsync(username, password, emailAddress).ConfigureAwait(false);
+        await this.userAccountService.RegisterAsync(username, password, emailAddress).ConfigureAwait(false);
 
         // Assert
-        await userAccountClient.Received(1).RegisterUserAsync(
+        await this.userAccountClient.Received(1).RegisterUserAsync(
             Arg.Is<RegisterUserRequestDto>(dto =>
                 dto.Username == username &&
                 dto.Password == password &&
@@ -536,82 +578,112 @@ internal sealed class UserAccountServiceTests
     }
 
     [Test]
-    public void RegisterAsyncShouldThrowArgumentExceptionWhenEmailAddressIsEmpty() =>
+    public async Task RegisterAsyncShouldThrowArgumentExceptionWhenEmailAddressIsEmpty()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentException>(() => userAccountService.RegisterAsync("username", "password", string.Empty));
+        Assert.ThrowsAsync<ArgumentException>(() => this.userAccountService.RegisterAsync("username", "password", string.Empty));
+    }
 
     [Test]
-    public void RegisterAsyncShouldThrowArgumentExceptionWhenEmailAddressIsWhiteSpace() =>
+    public async Task RegisterAsyncShouldThrowArgumentExceptionWhenEmailAddressIsWhiteSpace()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentException>(() => userAccountService.RegisterAsync("username", "password", "\r\t\n "));
+        Assert.ThrowsAsync<ArgumentException>(() => this.userAccountService.RegisterAsync("username", "password", "\r\t\n "));
+    }
 
     [Test]
-    public void RegisterAsyncShouldThrowArgumentExceptionWhenPasswordIsEmpty() =>
+    public async Task RegisterAsyncShouldThrowArgumentExceptionWhenPasswordIsEmpty()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentException>(() => userAccountService.RegisterAsync("username", string.Empty, "email"));
+        Assert.ThrowsAsync<ArgumentException>(() => this.userAccountService.RegisterAsync("username", string.Empty, "email"));
+    }
 
     [Test]
-    public void RegisterAsyncShouldThrowArgumentExceptionWhenPasswordIsWhiteSpace() =>
+    public async Task RegisterAsyncShouldThrowArgumentExceptionWhenPasswordIsWhiteSpace()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentException>(() => userAccountService.RegisterAsync("username", "\r\t\n ", "email"));
+        Assert.ThrowsAsync<ArgumentException>(() => this.userAccountService.RegisterAsync("username", "\r\t\n ", "email"));
+    }
 
     [Test]
-    public void RegisterAsyncShouldThrowArgumentExceptionWhenUsernameIsEmpty() =>
+    public async Task RegisterAsyncShouldThrowArgumentExceptionWhenUsernameIsEmpty()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentException>(() => userAccountService.RegisterAsync(string.Empty, "password", "email"));
+        Assert.ThrowsAsync<ArgumentException>(() => this.userAccountService.RegisterAsync(string.Empty, "password", "email"));
+    }
 
     [Test]
-    public void RegisterAsyncShouldThrowArgumentExceptionWhenUsernameIsWhiteSpace() =>
+    public async Task RegisterAsyncShouldThrowArgumentExceptionWhenUsernameIsWhiteSpace()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentException>(() => userAccountService.RegisterAsync("\r\t\n ", "password", "email"));
+        Assert.ThrowsAsync<ArgumentException>(() => this.userAccountService.RegisterAsync("\r\t\n ", "password", "email"));
+    }
 
     [Test]
-    public void RegisterAsyncShouldThrowArgumentNullExceptionWhenEmailAddressIsNull() =>
+    public async Task RegisterAsyncShouldThrowArgumentNullExceptionWhenEmailAddressIsNull()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => userAccountService.RegisterAsync("username", "password", null));
+        Assert.ThrowsAsync<ArgumentNullException>(() => this.userAccountService.RegisterAsync("username", "password", null));
+    }
 
     [Test]
-    public void RegisterAsyncShouldThrowArgumentNullExceptionWhenPasswordIsNull() =>
+    public async Task RegisterAsyncShouldThrowArgumentNullExceptionWhenPasswordIsNull()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => userAccountService.RegisterAsync("username", null, "email"));
+        Assert.ThrowsAsync<ArgumentNullException>(() => this.userAccountService.RegisterAsync("username", null, "email"));
+    }
 
     [Test]
-    public void RegisterAsyncShouldThrowArgumentNullExceptionWhenUsernameIsNull() =>
+    public async Task RegisterAsyncShouldThrowArgumentNullExceptionWhenUsernameIsNull()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => userAccountService.RegisterAsync(null, "password", "email"));
+        Assert.ThrowsAsync<ArgumentNullException>(() => this.userAccountService.RegisterAsync(null, "password", "email"));
+    }
 
     [SetUp]
     public void SetUp()
     {
         // Arrange
-        logger = Substitute.For<ILogger<UserAccountService>>();
-        userAccountClient = Substitute.For<IUserAccountClient>();
-        userSessionManager = Substitute.For<IUserSessionManager>();
-        userSessionContext = Substitute.For<IUserSessionContext>();
-        userTokenParser = Substitute.For<IUserTokenParser>();
-        messageBus = Substitute.For<IMessageBus>();
+        this.logger = Substitute.For<ILogger<UserAccountService>>();
+        this.userAccountClient = Substitute.For<IUserAccountClient>();
+        this.userSessionManager = Substitute.For<IUserSessionManager>();
+        this.userSessionContext = Substitute.For<IUserSessionContext>();
+        this.userTokenParser = Substitute.For<IUserTokenParser>();
+        this.messageBus = Substitute.For<IMessageBus>();
 
-        userAccountClient.LoginUserAsync(Arg.Any<LoginUserRequestDto>()).Returns(Task.FromResult(new LoginUserResponseDto(
+        this.userAccountClient.LoginUserAsync(Arg.Any<LoginUserRequestDto>()).Returns(Task.FromResult(new LoginUserResponseDto(
             AccessToken: "accessToken",
             RefreshToken: "refreshToken")));
 
-        userAccountClient.RefreshTokenAsync(Arg.Any<RefreshTokenRequestDto>()).Returns(Task.FromResult(new RefreshTokenResponseDto(
+        this.userAccountClient.RefreshTokenAsync(Arg.Any<RefreshTokenRequestDto>()).Returns(Task.FromResult(new RefreshTokenResponseDto(
             AccessToken: "accessToken2",
             RefreshToken: "refreshToken2")));
 
-        userSession = new UserSession(
+        this.userSession = new UserSession(
             UserAccountId: Guid.NewGuid(),
             AccessToken: "accessToken",
             ExpiresAt: DateTimeOffset.UtcNow.AddMinutes(15));
 
-        userTokenParser.ParseUserToken("accessToken").Returns(userSession);
+        this.userTokenParser.ParseUserToken("accessToken").Returns(this.userSession);
 
-        userSessionContext.IsAuthenticated.Returns(false);
-        userSessionContext.UserSession.Returns(userSession);
+        this.userSessionContext.IsAuthenticated.Returns(false);
+        this.userSessionContext.UserSession.Returns(this.userSession);
 
-        userAccountService = new UserAccountService(logger, userAccountClient, userSessionManager, userSessionContext, userTokenParser, messageBus);
+        this.userAccountService = new UserAccountService(this.logger, this.userAccountClient, this.userSessionManager, this.userSessionContext, this.userTokenParser, this.messageBus);
     }
 
     [TearDown]
-    public void TearDown() => userSessionContext.Dispose();
+    public void TearDown()
+    {
+        this.userSessionContext.Dispose();
+    }
 }

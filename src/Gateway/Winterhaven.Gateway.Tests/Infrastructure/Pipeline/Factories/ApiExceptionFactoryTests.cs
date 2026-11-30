@@ -21,9 +21,11 @@ internal sealed class ApiExceptionFactoryTests
     private ILogger<ApiExceptionFactory> logger;
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull()
+    {
         // Act and assert
         Assert.Throws<ArgumentNullException>(() => new ApiExceptionFactory(null));
+    }
 
     [Test]
     public async Task CreateAsyncShouldPreserveProblemDetailInExceptionMessageWhenBodyIsValidJson()
@@ -33,7 +35,7 @@ internal sealed class ApiExceptionFactoryTests
         var response = BuildResponse(HttpStatusCode.InternalServerError, new { detail });
 
         // Act
-        var result = await exceptionFactory.CreateAsync(response).ConfigureAwait(false);
+        var result = await this.exceptionFactory.CreateAsync(response).ConfigureAwait(false);
 
         // Assert
         Assert.That(result.Message, Is.EqualTo(detail));
@@ -50,7 +52,7 @@ internal sealed class ApiExceptionFactoryTests
         };
 
         // Act
-        var result = await exceptionFactory.CreateAsync(response).ConfigureAwait(false);
+        var result = await this.exceptionFactory.CreateAsync(response).ConfigureAwait(false);
 
         // Assert
         Assert.That(result, Is.TypeOf<ValidationException>());
@@ -65,7 +67,7 @@ internal sealed class ApiExceptionFactoryTests
         var response = new HttpResponseMessage(HttpStatusCode.OK);
 
         // Act
-        var result = await exceptionFactory.CreateAsync(response).ConfigureAwait(false);
+        var result = await this.exceptionFactory.CreateAsync(response).ConfigureAwait(false);
 
         // Assert
         Assert.That(result, Is.Null);
@@ -80,7 +82,7 @@ internal sealed class ApiExceptionFactoryTests
         var response = BuildResponse(HttpStatusCode.Unauthorized, new { detail });
 
         // Act
-        var result = await exceptionFactory.CreateAsync(response).ConfigureAwait(false);
+        var result = await this.exceptionFactory.CreateAsync(response).ConfigureAwait(false);
 
         // Assert
         Assert.That(result, Is.TypeOf<AuthorizationException>());
@@ -96,7 +98,7 @@ internal sealed class ApiExceptionFactoryTests
         var response = BuildResponse(HttpStatusCode.InternalServerError, new { detail });
 
         // Act
-        var result = await exceptionFactory.CreateAsync(response).ConfigureAwait(false);
+        var result = await this.exceptionFactory.CreateAsync(response).ConfigureAwait(false);
 
         // Assert
         Assert.That(result, Is.TypeOf<InvalidOperationException>());
@@ -114,7 +116,7 @@ internal sealed class ApiExceptionFactoryTests
         });
 
         // Act
-        var result = await exceptionFactory.CreateAsync(response).ConfigureAwait(false);
+        var result = await this.exceptionFactory.CreateAsync(response).ConfigureAwait(false);
 
         // Assert
         Assert.That(result, Is.TypeOf<InvalidOperationException>());
@@ -136,7 +138,7 @@ internal sealed class ApiExceptionFactoryTests
         });
 
         // Act
-        var result = await exceptionFactory.CreateAsync(response).ConfigureAwait(false);
+        var result = await this.exceptionFactory.CreateAsync(response).ConfigureAwait(false);
 
         // Assert
         Assert.That(result, Is.TypeOf<ValidationException>());
@@ -154,7 +156,7 @@ internal sealed class ApiExceptionFactoryTests
         var response = BuildResponse(HttpStatusCode.BadRequest, new { detail });
 
         // Act
-        var result = await exceptionFactory.CreateAsync(response).ConfigureAwait(false);
+        var result = await this.exceptionFactory.CreateAsync(response).ConfigureAwait(false);
 
         // Assert
         Assert.That(result, Is.TypeOf<ValidationException>());
@@ -172,7 +174,7 @@ internal sealed class ApiExceptionFactoryTests
         };
 
         // Act
-        var result = await exceptionFactory.CreateAsync(response).ConfigureAwait(false);
+        var result = await this.exceptionFactory.CreateAsync(response).ConfigureAwait(false);
 
         // Assert
         Assert.That(result, Is.TypeOf<InvalidOperationException>());
@@ -190,7 +192,7 @@ internal sealed class ApiExceptionFactoryTests
         };
 
         // Act
-        var result = await exceptionFactory.CreateAsync(response).ConfigureAwait(false);
+        var result = await this.exceptionFactory.CreateAsync(response).ConfigureAwait(false);
 
         // Assert
         Assert.That(result, Is.TypeOf<InvalidOperationException>());
@@ -201,16 +203,18 @@ internal sealed class ApiExceptionFactoryTests
     [SetUp]
     public void Setup()
     {
-        logger = Substitute.For<ILogger<ApiExceptionFactory>>();
-        exceptionFactory = new ApiExceptionFactory(logger);
+        this.logger = Substitute.For<ILogger<ApiExceptionFactory>>();
+        this.exceptionFactory = new ApiExceptionFactory(this.logger);
     }
 
-    private static HttpResponseMessage BuildResponse(HttpStatusCode statusCode, object body) =>
-        new(statusCode)
+    private static HttpResponseMessage BuildResponse(HttpStatusCode statusCode, object body)
+    {
+        return new(statusCode)
         {
             Content = new StringContent(
                 JsonSerializer.Serialize(body),
                 Encoding.UTF8,
                 "application/problem+json")
         };
+    }
 }

@@ -27,7 +27,7 @@ internal sealed class GatewayJsonRpcIntegrationTests : TestHostBase
         // Act and assert
         using (Assert.EnterMultipleScope())
         {
-            var exception = Assert.ThrowsAsync<RemoteInvocationException>(() => authProxy.RequireAuthentication());
+            var exception = await Assert.ThrowsAsync<RemoteInvocationException>(() => authProxy.RequireAuthentication());
 
             Assert.That(exception.ErrorCode, Is.EqualTo(expectedErrorCode));
             Assert.That(exception.Message, Is.EqualTo(expectedMessage));
@@ -49,7 +49,7 @@ internal sealed class GatewayJsonRpcIntegrationTests : TestHostBase
         // Act and assert
         using (Assert.EnterMultipleScope())
         {
-            var exception = Assert.ThrowsAsync<RemoteInvocationException>(() => errorProxy.GenerateUnauthorizedError());
+            var exception = await Assert.ThrowsAsync<RemoteInvocationException>(() => errorProxy.GenerateUnauthorizedError());
 
             Assert.That(exception.ErrorCode, Is.EqualTo(expectedErrorCode));
             Assert.That(exception.Message, Is.EqualTo(expectedMessage));
@@ -71,7 +71,7 @@ internal sealed class GatewayJsonRpcIntegrationTests : TestHostBase
         // Act and assert
         using (Assert.EnterMultipleScope())
         {
-            var exception = Assert.ThrowsAsync<RemoteInvocationException>(() => errorProxy.GenerateChatError());
+            var exception = await Assert.ThrowsAsync<RemoteInvocationException>(() => errorProxy.GenerateChatError());
 
             Assert.That(exception.ErrorCode, Is.EqualTo((int)expectedErrorCode));
             Assert.That(exception.Message, Is.EqualTo(expectedMessage));
@@ -98,7 +98,7 @@ internal sealed class GatewayJsonRpcIntegrationTests : TestHostBase
         // Act and assert
         using (Assert.EnterMultipleScope())
         {
-            var exception = Assert.ThrowsAsync<RemoteInvocationException>(() => errorProxy.GenerateValidationErrorWithNullErrors());
+            var exception = await Assert.ThrowsAsync<RemoteInvocationException>(() => errorProxy.GenerateValidationErrorWithNullErrors());
 
             Assert.That(exception.ErrorCode, Is.EqualTo(expectedErrorCode));
             Assert.That(exception.Message, Is.EqualTo(expectedMessage));
@@ -120,7 +120,7 @@ internal sealed class GatewayJsonRpcIntegrationTests : TestHostBase
         // Act and assert
         using (Assert.EnterMultipleScope())
         {
-            var exception = Assert.ThrowsAsync<RemoteInvocationException>(() => errorProxy.GenerateUnhandledError());
+            var exception = await Assert.ThrowsAsync<RemoteInvocationException>(() => errorProxy.GenerateUnhandledError());
 
             Assert.That(exception.ErrorCode, Is.EqualTo(expectedErrorCode));
             Assert.That(exception.Message, Is.EqualTo(expectedMessage));
@@ -168,7 +168,7 @@ internal sealed class GatewayJsonRpcIntegrationTests : TestHostBase
         // Act and assert
         using (Assert.EnterMultipleScope())
         {
-            var exception = Assert.ThrowsAsync<RemoteInvocationException>(() => errorProxy.GenerateValidationError());
+            var exception = await Assert.ThrowsAsync<RemoteInvocationException>(() => errorProxy.GenerateValidationError());
 
             Assert.That(exception.ErrorCode, Is.EqualTo(expectedErrorCode));
             Assert.That(exception.Message, Is.EqualTo(expectedMessage));

@@ -22,33 +22,37 @@ internal sealed class GetMapRequestHandlerTests
     private IMapLocator mapLocator;
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull()
+    {
         // Act and assert
         Assert.Throws<ArgumentNullException>(() =>
-            new GetMapRequestHandler(null, mapLocator));
+            new GetMapRequestHandler(null, this.mapLocator));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenMapLocatorIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenMapLocatorIsNull()
+    {
         // Act and assert
         Assert.Throws<ArgumentNullException>(() =>
-            new GetMapRequestHandler(logger, null));
+            new GetMapRequestHandler(this.logger, null));
+    }
 
     [Test]
     public async Task HandleShouldFetchMapUsingRequestName()
     {
         // Arrange
         var request = new GetMapRequest(
-            Name: mapData.Name);
+            Name: this.mapData.Name);
 
         // Act
-        await handler
+        await this.handler
             .Handle(request, default)
             .ConfigureAwait(false);
 
         // Assert
-        await mapLocator
+        await this.mapLocator
             .Received(1)
-            .LocateMapDataAsync(mapData.Name, Arg.Any<CancellationToken>())
+            .LocateMapDataAsync(this.mapData.Name, Arg.Any<CancellationToken>())
             .ConfigureAwait(false);
     }
 
@@ -57,43 +61,46 @@ internal sealed class GetMapRequestHandlerTests
     {
         // Arrange
         var request = new GetMapRequest(
-            Name: mapData.Name);
+            Name: this.mapData.Name);
 
         // Act
-        var response = await handler
+        var response = await this.handler
             .Handle(request, default)
             .ConfigureAwait(false);
 
         using (Assert.EnterMultipleScope())
         {
             // Assert
-            Assert.That(response.Name, Is.EqualTo(mapData.Name));
-            Assert.That(response.Data, Is.EqualTo(mapData.Data));
+            Assert.That(response.Name, Is.EqualTo(this.mapData.Name));
+            Assert.That(response.Data, Is.EqualTo(this.mapData.Data));
         }
     }
 
     [Test]
-    public void HandleShouldThrowArgumentNullExceptionWhenRequestIsNull() =>
+    public async Task HandleShouldThrowArgumentNullExceptionWhenRequestIsNull()
+    {
+        await
         // Act and assert
         Assert.ThrowsAsync<ArgumentNullException>(() =>
-            handler.Handle(null, default));
+            this.handler.Handle(null, default));
+    }
 
     [SetUp]
     public void Setup()
     {
-        logger = Substitute.For<ILogger<GetMapRequestHandler>>();
-        mapLocator = Substitute.For<IMapLocator>();
+        this.logger = Substitute.For<ILogger<GetMapRequestHandler>>();
+        this.mapLocator = Substitute.For<IMapLocator>();
 
-        mapData = new MapData(
+        this.mapData = new MapData(
             Name: "world-map",
             Data: "data");
 
-        mapLocator
-            .LocateMapDataAsync(mapData.Name, Arg.Any<CancellationToken>())
-            .Returns(mapData);
+        this.mapLocator
+            .LocateMapDataAsync(this.mapData.Name, Arg.Any<CancellationToken>())
+            .Returns(this.mapData);
 
-        handler = new GetMapRequestHandler(
-            logger,
-            mapLocator);
+        this.handler = new GetMapRequestHandler(
+            this.logger,
+            this.mapLocator);
     }
 }

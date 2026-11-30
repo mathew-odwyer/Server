@@ -33,34 +33,46 @@ internal sealed class WebSocketRpcSessionTests
     private IUserSessionContext userSessionContext;
 
     [Test]
-    public void ConstructorShouldThrowWhenEventForwarderCoordinatorIsNull() =>
-        Assert.Throws<ArgumentNullException>(() => new WebSocketRpcSession(logger, loggerFactory, targetRegistrar, userAccountService, userSessionContext, null));
+    public void ConstructorShouldThrowWhenEventForwarderCoordinatorIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => new WebSocketRpcSession(this.logger, this.loggerFactory, this.targetRegistrar, this.userAccountService, this.userSessionContext, null));
+    }
 
     [Test]
-    public void ConstructorShouldThrowWhenLoggerFactoryIsNull() =>
-        Assert.Throws<ArgumentNullException>(() => new WebSocketRpcSession(logger, null, targetRegistrar, userAccountService, userSessionContext, eventForwarderCoordinator));
+    public void ConstructorShouldThrowWhenLoggerFactoryIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => new WebSocketRpcSession(this.logger, null, this.targetRegistrar, this.userAccountService, this.userSessionContext, this.eventForwarderCoordinator));
+    }
 
     [Test]
-    public void ConstructorShouldThrowWhenLoggerIsNull() =>
-        Assert.Throws<ArgumentNullException>(() => new WebSocketRpcSession(null, loggerFactory, targetRegistrar, userAccountService, userSessionContext, eventForwarderCoordinator));
+    public void ConstructorShouldThrowWhenLoggerIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => new WebSocketRpcSession(null, this.loggerFactory, this.targetRegistrar, this.userAccountService, this.userSessionContext, this.eventForwarderCoordinator));
+    }
 
     [Test]
-    public void ConstructorShouldThrowWhenTargetRegistrarIsNull() =>
-        Assert.Throws<ArgumentNullException>(() => new WebSocketRpcSession(logger, loggerFactory, null, userAccountService, userSessionContext, eventForwarderCoordinator));
+    public void ConstructorShouldThrowWhenTargetRegistrarIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => new WebSocketRpcSession(this.logger, this.loggerFactory, null, this.userAccountService, this.userSessionContext, this.eventForwarderCoordinator));
+    }
 
     [Test]
-    public void ConstructorShouldThrowWhenUserAccountServiceIsNull() =>
-        Assert.Throws<ArgumentNullException>(() => new WebSocketRpcSession(logger, loggerFactory, targetRegistrar, null, userSessionContext, eventForwarderCoordinator));
+    public void ConstructorShouldThrowWhenUserAccountServiceIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => new WebSocketRpcSession(this.logger, this.loggerFactory, this.targetRegistrar, null, this.userSessionContext, this.eventForwarderCoordinator));
+    }
 
     [Test]
-    public void ConstructorShouldThrowWhenUserSessionContextIsNull() =>
-        Assert.Throws<ArgumentNullException>(() => new WebSocketRpcSession(logger, loggerFactory, targetRegistrar, userAccountService, null, eventForwarderCoordinator));
+    public void ConstructorShouldThrowWhenUserSessionContextIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => new WebSocketRpcSession(this.logger, this.loggerFactory, this.targetRegistrar, this.userAccountService, null, this.eventForwarderCoordinator));
+    }
 
     [TearDown]
     public void Dispose()
     {
-        loggerFactory.Dispose();
-        userSessionContext.Dispose();
+        this.loggerFactory.Dispose();
+        this.userSessionContext.Dispose();
     }
 
     [Test]
@@ -75,7 +87,7 @@ internal sealed class WebSocketRpcSessionTests
         // Act
         try
         {
-            await session.RunAsync(socket, cts.Token).ConfigureAwait(false);
+            await this.session.RunAsync(socket, cts.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -83,7 +95,7 @@ internal sealed class WebSocketRpcSessionTests
         }
 
         // Assert
-        await userAccountService.Received(1).LogoutAsync(Arg.Any<CancellationToken>()).ConfigureAwait(false);
+        await this.userAccountService.Received(1).LogoutAsync(Arg.Any<CancellationToken>()).ConfigureAwait(false);
         cts.Dispose();
     }
 
@@ -97,13 +109,13 @@ internal sealed class WebSocketRpcSessionTests
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync().ConfigureAwait(false);
 
-        userSessionContext.UserSession.Returns((UserSession)null);
-        userAccountService.When(x => x.LogoutAsync(Arg.Any<CancellationToken>())).Do(_ => throw new AuthorizationException());
+        this.userSessionContext.UserSession.Returns((UserSession)null);
+        this.userAccountService.When(x => x.LogoutAsync(Arg.Any<CancellationToken>())).Do(_ => throw new AuthorizationException());
 
         // Act
         try
         {
-            await session.RunAsync(socket, cts.Token).ConfigureAwait(false);
+            await this.session.RunAsync(socket, cts.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -125,12 +137,12 @@ internal sealed class WebSocketRpcSessionTests
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync().ConfigureAwait(false);
 
-        userAccountService.When(x => x.LogoutAsync(Arg.Any<CancellationToken>())).Do(_ => throw new AuthorizationException());
+        this.userAccountService.When(x => x.LogoutAsync(Arg.Any<CancellationToken>())).Do(_ => throw new AuthorizationException());
 
         // Act
         try
         {
-            await session.RunAsync(socket, cts.Token).ConfigureAwait(false);
+            await this.session.RunAsync(socket, cts.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -157,12 +169,12 @@ internal sealed class WebSocketRpcSessionTests
             Source = "StreamJsonRpc",
         };
 
-        targetRegistrar.When(x => x.RegisterTargets(Arg.Any<JsonRpc>())).Do(_ => throw exception);
+        this.targetRegistrar.When(x => x.RegisterTargets(Arg.Any<JsonRpc>())).Do(_ => throw exception);
 
         // Act & Assert
         try
         {
-            await session.RunAsync(socket, cts.Token).ConfigureAwait(false);
+            await this.session.RunAsync(socket, cts.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -186,7 +198,7 @@ internal sealed class WebSocketRpcSessionTests
         // Act
         try
         {
-            await session.RunAsync(socket, cts.Token).ConfigureAwait(false);
+            await this.session.RunAsync(socket, cts.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -194,32 +206,34 @@ internal sealed class WebSocketRpcSessionTests
         }
 
         // Assert
-        targetRegistrar.Received(1).RegisterTargets(Arg.Any<JsonRpc>());
+        this.targetRegistrar.Received(1).RegisterTargets(Arg.Any<JsonRpc>());
         cts.Dispose();
     }
 
     [Test]
-    public void RunAsyncShouldThrowWhenSocketIsNull() =>
-        Assert.ThrowsAsync<ArgumentNullException>(() => session.RunAsync(null));
+    public async Task RunAsyncShouldThrowWhenSocketIsNull()
+    {
+        await Assert.ThrowsAsync<ArgumentNullException>(() => this.session.RunAsync(null));
+    }
 
     [SetUp]
     public void SetUp()
     {
-        logger = Substitute.For<ILogger<WebSocketRpcSession>>();
-        loggerFactory = Substitute.For<ILoggerFactory>();
-        targetRegistrar = Substitute.For<IJsonRpcTargetRegistrar>();
-        userAccountService = Substitute.For<IUserAccountService>();
-        userSessionContext = Substitute.For<IUserSessionContext>();
-        eventForwarderCoordinator = Substitute.For<IEventForwarderCoordinator>();
+        this.logger = Substitute.For<ILogger<WebSocketRpcSession>>();
+        this.loggerFactory = Substitute.For<ILoggerFactory>();
+        this.targetRegistrar = Substitute.For<IJsonRpcTargetRegistrar>();
+        this.userAccountService = Substitute.For<IUserAccountService>();
+        this.userSessionContext = Substitute.For<IUserSessionContext>();
+        this.eventForwarderCoordinator = Substitute.For<IEventForwarderCoordinator>();
 
-        loggerFactory.CreateLogger(Arg.Any<string>()).Returns(Substitute.For<ILogger>());
+        this.loggerFactory.CreateLogger(Arg.Any<string>()).Returns(Substitute.For<ILogger>());
 
-        session = new WebSocketRpcSession(
-            logger,
-            loggerFactory,
-            targetRegistrar,
-            userAccountService,
-            userSessionContext,
-            eventForwarderCoordinator);
+        this.session = new WebSocketRpcSession(
+            this.logger,
+            this.loggerFactory,
+            this.targetRegistrar,
+            this.userAccountService,
+            this.userSessionContext,
+            this.eventForwarderCoordinator);
     }
 }

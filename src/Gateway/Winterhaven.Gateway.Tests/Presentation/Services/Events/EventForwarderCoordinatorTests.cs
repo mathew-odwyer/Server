@@ -84,10 +84,11 @@ internal sealed class EventForwarderCoordinatorTests
     }
 
     [Test]
-    public void StartAllForwardersAsyncShouldThrowArgumentNullExceptionWhenRpcIsNull()
+    public async Task StartAllForwardersAsyncShouldThrowArgumentNullExceptionWhenRpcIsNull()
     {
-        // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => this.coordinator.StartAllForwardersAsync(null));
+        await
+                // Act and assert
+                Assert.ThrowsAsync<ArgumentNullException>(() => this.coordinator.StartAllForwardersAsync(null));
     }
 
     [TearDown]

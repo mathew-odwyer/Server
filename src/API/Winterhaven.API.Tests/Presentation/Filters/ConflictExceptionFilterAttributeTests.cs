@@ -43,34 +43,36 @@ internal sealed class ConflictExceptionFilterAttributeTests
     }
 
     [Test]
-    public void ConstructorShouldNotThrowExceptionWhenInvoked() =>
+    public void ConstructorShouldNotThrowExceptionWhenInvoked()
+    {
         // Act and assert
         Assert.DoesNotThrow(() => new ConflictExceptionFilterAttribute());
+    }
 
     [Test]
     public void OnExceptionShouldNotReturnConflictObjectResultWhenExceptionHandled()
     {
         // Arrange
-        exceptionContext.ExceptionHandled = true;
+        this.exceptionContext.ExceptionHandled = true;
 
         // Act
-        filterAttribute.OnException(exceptionContext);
+        this.filterAttribute.OnException(this.exceptionContext);
 
         // Assert
-        Assert.That(exceptionContext.Result, Is.Null);
+        Assert.That(this.exceptionContext.Result, Is.Null);
     }
 
     [Test]
     public void OnExceptionShouldNotReturnConflictObjectResultWhenExceptionIsNotConflictException()
     {
         // Arrange
-        exceptionContext.Exception = new InvalidOperationException();
+        this.exceptionContext.Exception = new InvalidOperationException();
 
         // Act
-        filterAttribute.OnException(exceptionContext);
+        this.filterAttribute.OnException(this.exceptionContext);
 
         // Assert
-        Assert.That(exceptionContext.Result, Is.Not.TypeOf<ConflictException>());
+        Assert.That(this.exceptionContext.Result, Is.Not.TypeOf<ConflictException>());
     }
 
     [Test]
@@ -78,13 +80,13 @@ internal sealed class ConflictExceptionFilterAttributeTests
     {
         // Arrange
         const string message = "This is the message.";
-        exceptionContext.Exception = new ConflictException(message);
+        this.exceptionContext.Exception = new ConflictException(message);
 
         // Act
-        filterAttribute.OnException(exceptionContext);
+        this.filterAttribute.OnException(this.exceptionContext);
 
         // Assert
-        Assert.That(exceptionContext.Exception, Is.TypeOf<ConflictException>());
+        Assert.That(this.exceptionContext.Exception, Is.TypeOf<ConflictException>());
     }
 
     [Test]
@@ -92,17 +94,17 @@ internal sealed class ConflictExceptionFilterAttributeTests
     {
         // Arrange
         const string message = "This is the message.";
-        exceptionContext.Exception = new ConflictException(message);
+        this.exceptionContext.Exception = new ConflictException(message);
 
         // Act
-        filterAttribute.OnException(exceptionContext);
+        this.filterAttribute.OnException(this.exceptionContext);
 
         // Assert
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(exceptionContext.Result, Is.TypeOf<ConflictObjectResult>());
+            Assert.That(this.exceptionContext.Result, Is.TypeOf<ConflictObjectResult>());
 
-            var conflictResult = exceptionContext.Result as ConflictObjectResult;
+            var conflictResult = this.exceptionContext.Result as ConflictObjectResult;
             var problemDetails = conflictResult.Value as ProblemDetails;
 
             Assert.That(problemDetails.Type, Is.EqualTo("https://datatracker.ietf.org/doc/html/rfc7231#section-6.5.8"));
@@ -116,29 +118,31 @@ internal sealed class ConflictExceptionFilterAttributeTests
     public void OnExceptionShouldSetExceptionHandledToTrueWhenExceptionIsConflictException()
     {
         // Arrange
-        exceptionContext.Exception = new ConflictException();
+        this.exceptionContext.Exception = new ConflictException();
 
         // Act
-        filterAttribute.OnException(exceptionContext);
+        this.filterAttribute.OnException(this.exceptionContext);
 
         // Assert
-        Assert.That(exceptionContext.ExceptionHandled, Is.True);
+        Assert.That(this.exceptionContext.ExceptionHandled, Is.True);
     }
 
     [Test]
-    public void OnExceptionShouldThrowArgumentNullExceptionWhenContextIsNull() =>
+    public void OnExceptionShouldThrowArgumentNullExceptionWhenContextIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => filterAttribute.OnException(null));
+        Assert.Throws<ArgumentNullException>(() => this.filterAttribute.OnException(null));
+    }
 
     [SetUp]
     public void SetUp()
     {
-        httpContext = new DefaultHttpContext();
-        routeData = new RouteData();
-        actionDescriptor = Substitute.For<ActionDescriptor>();
-        actionContext = new ActionContext(httpContext, routeData, actionDescriptor);
-        exceptionContext = new ExceptionContext(actionContext, Array.Empty<IFilterMetadata>());
+        this.httpContext = new DefaultHttpContext();
+        this.routeData = new RouteData();
+        this.actionDescriptor = Substitute.For<ActionDescriptor>();
+        this.actionContext = new ActionContext(this.httpContext, this.routeData, this.actionDescriptor);
+        this.exceptionContext = new ExceptionContext(this.actionContext, Array.Empty<IFilterMetadata>());
 
-        filterAttribute = new ConflictExceptionFilterAttribute();
+        this.filterAttribute = new ConflictExceptionFilterAttribute();
     }
 }

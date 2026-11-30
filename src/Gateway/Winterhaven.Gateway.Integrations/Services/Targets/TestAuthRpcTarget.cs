@@ -10,9 +10,15 @@ internal sealed class TestAuthRpcTarget : IRpcTarget
 {
     [JsonRpcAuthorize]
     [JsonRpcMethod("auth.secret", UseSingleObjectParameterDeserialization = true)]
-    public static string GetAuthenticatedResource() => "secret";
+    public static string GetAuthenticatedResource()
+    {
+        return "secret";
+    }
 
     [JsonRpcAuthorize]
     [JsonRpcMethod("auth.required", UseSingleObjectParameterDeserialization = true)]
-    public static void RequireAuthentication(CancellationToken cancellationToken = default) => throw new InvalidOperationException();
+    public static void RequireAuthentication(CancellationToken cancellationToken = default)
+    {
+        throw new InvalidOperationException();
+    }
 }

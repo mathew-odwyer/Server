@@ -8,12 +8,14 @@ namespace Winterhaven.API.Tests.Core.Domain.Entities.Users;
 internal sealed class ActorTests
 {
     [Test]
-    public void ConstructorShouldNotThrowExceptionWhenInvoked() =>
+    public void ConstructorShouldNotThrowExceptionWhenInvoked()
+    {
         // Act and assert
         Assert.DoesNotThrow(() => new Actor()
         {
             Name = "User",
         });
+    }
 
     [Test]
     public void SystemUniqueIdentifierShouldReturnCorrectIdentifier()

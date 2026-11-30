@@ -39,7 +39,7 @@ internal abstract class TestHostBase
     {
         get
         {
-            return Host.Services.GetRequiredService<IMessageBus>();
+            return this.Host.Services.GetRequiredService<IMessageBus>();
         }
     }
 
@@ -48,7 +48,7 @@ internal abstract class TestHostBase
     [OneTimeSetUp]
     public virtual async Task OneTimeSetUp()
     {
-        natsContainer = new NatsBuilder("nats:latest")
+        this.natsContainer = new NatsBuilder("nats:latest")
             .WithPortBinding(9222, true)
             .WithResourceMapping(
                 Encoding.UTF8.GetBytes(await File.ReadAllTextAsync("nats-test.conf")),
@@ -56,9 +56,9 @@ internal abstract class TestHostBase
             .WithCommand("-c", "/etc/nats/nats.conf")
             .Build();
 
-        await natsContainer.StartAsync();
+        await this.natsContainer.StartAsync();
 
-        Api = WireMockServer.Start();
+        this.Api = WireMockServer.Start();
 
         var builder = new HostBuilder();
 
@@ -76,7 +76,7 @@ internal abstract class TestHostBase
                 config.AddInMemoryCollection(new Dictionary<string, string>
                 {
                     ["NATSOPTIONS__BASEURL"] = "ws://localhost",
-                    ["NATSOPTIONS__PORT"] = natsContainer.GetMappedPublicPort(9222).ToString()
+                    ["NATSOPTIONS__PORT"] = this.natsContainer.GetMappedPublicPort(9222).ToString()
                 });
             });
             x.ConfigureTestServices(services =>
@@ -84,33 +84,34 @@ internal abstract class TestHostBase
                 services.AddScoped<IRpcTarget, TestErrorRpcTarget>();
                 services.AddScoped<IRpcTarget, TestAuthRpcTarget>();
 
-                services.AddSingleton<IUserSessionContext>(UserSessionManager);
-                services.AddSingleton<IUserSessionManager>(UserSessionManager);
+                services.AddSingleton<IUserSessionContext>(this.UserSessionManager);
+                services.AddSingleton<IUserSessionManager>(this.UserSessionManager);
 
-                services.PostConfigure<ClientOptions>(x => x.BaseUrl = Api.Url);
+                services.PostConfigure<ClientOptions>(x => x.BaseUrl = this.Api.Url);
+            });
         });
 
-        Host = builder.Build();
-        await Host.StartAsync().ConfigureAwait(false);
+        this.Host = builder.Build();
+        await this.Host.StartAsync().ConfigureAwait(false);
     }
 
     [OneTimeTearDown]
     public virtual async Task OneTimeTearDown()
     {
-        await Host.StopAsync().ConfigureAwait(false);
+        await this.Host.StopAsync().ConfigureAwait(false);
 
-        Host.Dispose();
+        this.Host.Dispose();
 
-        Api.Stop();
-        Api.Dispose();
+        this.Api.Stop();
+        this.Api.Dispose();
 
-        await natsContainer.StopAsync();
-        await natsContainer.DisposeAsync();
+        await this.natsContainer.StopAsync();
+        await this.natsContainer.DisposeAsync();
     }
 
     protected string CreateAccessToken(Guid identifier, string username)
     {
-        var configuration = Host.Services.GetRequiredService<IConfiguration>();
+        var configuration = this.Host.Services.GetRequiredService<IConfiguration>();
 
         string secret = configuration["JwtOptions:Secret"] ?? "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
 
@@ -137,7 +138,7 @@ internal abstract class TestHostBase
         var builder = new WebSocketRpcConnectionBuilder();
         configure?.Invoke(builder);
 
-        var client = Host.GetTestServer().CreateWebSocketClient();
+        var client = this.Host.GetTestServer().CreateWebSocketClient();
         var webSocket = await client.ConnectAsync(new Uri(uri), cancellationToken).ConfigureAwait(false);
 
         return builder.Build(webSocket);

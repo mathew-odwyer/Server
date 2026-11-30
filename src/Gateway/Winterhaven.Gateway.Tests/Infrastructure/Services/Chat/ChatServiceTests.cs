@@ -182,47 +182,52 @@ internal sealed class ChatServiceTests
     }
 
     [Test]
-    public void SendMessageAsyncShouldThrowArgumentExceptionWhenMessageIsWhitespace()
+    public async Task SendMessageAsyncShouldThrowArgumentExceptionWhenMessageIsWhitespace()
     {
-        // Act and assert
-        Assert.ThrowsAsync<ArgumentException>(() => this.chatService.SendMessageAsync("   "));
+        await
+                // Act and assert
+                Assert.ThrowsAsync<ArgumentException>(() => this.chatService.SendMessageAsync("   "));
     }
 
     [Test]
-    public void SendMessageAsyncShouldThrowArgumentNullExceptionWhenMessageIsNull()
+    public async Task SendMessageAsyncShouldThrowArgumentNullExceptionWhenMessageIsNull()
     {
-        // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => this.chatService.SendMessageAsync(null));
+        await
+                // Act and assert
+                Assert.ThrowsAsync<ArgumentNullException>(() => this.chatService.SendMessageAsync(null));
     }
 
     [Test]
-    public void SendMessageAsyncShouldThrowAuthorizationExceptionWhenUserIsNotAuthenticated()
+    public async Task SendMessageAsyncShouldThrowAuthorizationExceptionWhenUserIsNotAuthenticated()
     {
         // Arrange
         this.userSessionContext.IsAuthenticated.Returns(false);
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<AuthorizationException>(() => this.chatService.SendMessageAsync("hello"));
+                // Act and assert
+                Assert.ThrowsAsync<AuthorizationException>(() => this.chatService.SendMessageAsync("hello"));
     }
 
     [Test]
-    public void SendMessageAsyncShouldThrowAuthorizationExceptionWhenUserSessionIsNull()
+    public async Task SendMessageAsyncShouldThrowAuthorizationExceptionWhenUserSessionIsNull()
     {
         // Arrange
         this.userSessionContext.UserSession.Returns((UserSession)null);
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<AuthorizationException>(() => this.chatService.SendMessageAsync("hello"));
+                // Act and assert
+                Assert.ThrowsAsync<AuthorizationException>(() => this.chatService.SendMessageAsync("hello"));
     }
 
     [Test]
-    public void SendMessageAsyncShouldThrowChatMessageExceptionWhenMessageBusExceptionIsThrownFromPublish()
+    public async Task SendMessageAsyncShouldThrowChatMessageExceptionWhenMessageBusExceptionIsThrownFromPublish()
     {
         // Arrange
         this.messageBus.PublishAsync(Arg.Any<ChatEvent>(), Arg.Any<PublishOptions>(), Arg.Any<CancellationToken>()).Throws(new MessageBusException());
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<ChatMessageException>(() => this.chatService.SendMessageAsync("my message", CancellationToken.None));
+                // Act and assert
+                Assert.ThrowsAsync<ChatMessageException>(() => this.chatService.SendMessageAsync("my message", CancellationToken.None));
     }
 
     [Test]

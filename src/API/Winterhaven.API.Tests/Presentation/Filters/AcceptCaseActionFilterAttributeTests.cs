@@ -45,7 +45,7 @@ internal sealed class AcceptCaseActionFilterAttributeTests
             result: original);
 
         // Act
-        acceptCaseFilter.OnActionExecuted(context);
+        this.acceptCaseFilter.OnActionExecuted(context);
 
         // Assert
         Assert.That(context.Result, Is.SameAs(original));
@@ -61,7 +61,7 @@ internal sealed class AcceptCaseActionFilterAttributeTests
             result: new ObjectResult(payload));
 
         // Act
-        acceptCaseFilter.OnActionExecuted(context);
+        this.acceptCaseFilter.OnActionExecuted(context);
 
         // Assert
         var jsonResult = (JsonResult)context.Result;
@@ -79,7 +79,7 @@ internal sealed class AcceptCaseActionFilterAttributeTests
             result: new ObjectResult(payload));
 
         // Act
-        acceptCaseFilter.OnActionExecuted(context);
+        this.acceptCaseFilter.OnActionExecuted(context);
 
         // Assert
         Assert.That(context.Result, Is.InstanceOf<JsonResult>());
@@ -94,7 +94,7 @@ internal sealed class AcceptCaseActionFilterAttributeTests
             result: new ObjectResult(new { Dummy = 1 }));
 
         // Act
-        acceptCaseFilter.OnActionExecuted(context);
+        this.acceptCaseFilter.OnActionExecuted(context);
 
         // Assert
         var jsonResult = (JsonResult)context.Result;
@@ -117,7 +117,7 @@ internal sealed class AcceptCaseActionFilterAttributeTests
             result: original);
 
         // Act
-        acceptCaseFilter.OnActionExecuted(context);
+        this.acceptCaseFilter.OnActionExecuted(context);
 
         // Assert
         Assert.That(context.Result, Is.SameAs(original));
@@ -133,16 +133,18 @@ internal sealed class AcceptCaseActionFilterAttributeTests
             result: original);
 
         // Act
-        acceptCaseFilter.OnActionExecuted(context);
+        this.acceptCaseFilter.OnActionExecuted(context);
 
         // Assert
         Assert.That(context.Result, Is.SameAs(original));
     }
 
     [SetUp]
-    public void SetUp() =>
+    public void SetUp()
+    {
         // Arrange
-        acceptCaseFilter = new AcceptCaseActionFilterAttribute();
+        this.acceptCaseFilter = new AcceptCaseActionFilterAttribute();
+    }
 
     private static ActionExecutedContext BuildContext(string acceptCaseHeader, IActionResult result)
     {

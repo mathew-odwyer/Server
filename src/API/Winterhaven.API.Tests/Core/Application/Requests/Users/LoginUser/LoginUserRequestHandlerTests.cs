@@ -88,10 +88,11 @@ internal sealed class LoginUserRequestHandlerTests
     }
 
     [Test]
-    public void HandleShouldThrowArgumentNullExceptionWhenRequestIsNull()
+    public async Task HandleShouldThrowArgumentNullExceptionWhenRequestIsNull()
     {
-        // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => this.handler.Handle(null, default));
+        await
+                // Act and assert
+                Assert.ThrowsAsync<ArgumentNullException>(() => this.handler.Handle(null, default));
     }
 
     [Test]
@@ -144,7 +145,7 @@ internal sealed class LoginUserRequestHandlerTests
     }
 
     [Test]
-    public void HandleShouldThrowAuthorizationExceptionWhenGetActiveSessionAsyncReturnsNotNull()
+    public async Task HandleShouldThrowAuthorizationExceptionWhenGetActiveSessionAsyncReturnsNotNull()
     {
         // Arrange
         var request = new LoginUserRequest(
@@ -152,9 +153,10 @@ internal sealed class LoginUserRequestHandlerTests
             Password: "password");
 
         this.userSessionTokenRepository.GetActiveSessionAsync(this.userAccount.Id, default).Returns(this.userSessionToken);
+        await
 
-        // Act and assert
-        Assert.ThrowsAsync<AuthorizationException>(() => this.handler.Handle(request, default));
+                // Act and assert
+                Assert.ThrowsAsync<AuthorizationException>(() => this.handler.Handle(request, default));
     }
 
     [Test]
@@ -231,7 +233,7 @@ internal sealed class LoginUserRequestHandlerTests
     }
 
     [Test]
-    public void HandleShouldThrowAuthorizationExceptionWhenSaveAsyncThrowsDatabaseUpdateException()
+    public async Task HandleShouldThrowAuthorizationExceptionWhenSaveAsyncThrowsDatabaseUpdateException()
     {
         // Arrange
         var request = new LoginUserRequest(
@@ -239,9 +241,10 @@ internal sealed class LoginUserRequestHandlerTests
             Password: "password");
 
         this.unitOfWork.SaveAsync(default).ThrowsAsync<EntityPersistenceException>();
-
+        
         // Act and assert
-        Assert.ThrowsAsync<AuthorizationException>(() => this.handler.Handle(request, default));
+
+        await Assert.ThrowsAsync<AuthorizationException>(() => this.handler.Handle(request, default));
     }
 
     [Test]

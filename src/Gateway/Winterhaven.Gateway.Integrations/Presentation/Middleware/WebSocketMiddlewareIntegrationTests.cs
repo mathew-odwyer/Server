@@ -20,7 +20,7 @@ internal sealed class WebSocketMiddlewareIntegrationTests
     public async Task InvokeAsyncShouldAcceptWebSocketWhenRequestIsWebSocket()
     {
         // Arrange
-        var client = host.GetTestServer().CreateWebSocketClient();
+        var client = this.host.GetTestServer().CreateWebSocketClient();
 
         // Act
         var webSocket = await client.ConnectAsync(new Uri("ws://localhost/ws"), CancellationToken.None)
@@ -33,7 +33,7 @@ internal sealed class WebSocketMiddlewareIntegrationTests
     [Test]
     public async Task InvokeAsyncShouldPassThroughWhenPathIsNotWs()
     {
-        var client = host.GetTestServer().CreateClient();
+        var client = this.host.GetTestServer().CreateClient();
 
         var response = await client.GetAsync(new Uri("http://localhost/health")).ConfigureAwait(false);
 
@@ -43,7 +43,7 @@ internal sealed class WebSocketMiddlewareIntegrationTests
     [Test]
     public async Task InvokeAsyncShouldReturn400WhenRequestIsNotWebSocket()
     {
-        var client = host.GetTestServer().CreateClient();
+        var client = this.host.GetTestServer().CreateClient();
 
         var response = await client.GetAsync(new Uri("http://localhost/ws")).ConfigureAwait(false);
 
@@ -62,15 +62,15 @@ internal sealed class WebSocketMiddlewareIntegrationTests
             x.UseStartup<Startup>();
         });
 
-        host = builder.Build();
+        this.host = builder.Build();
 
-        await host.StartAsync().ConfigureAwait(false);
+        await this.host.StartAsync().ConfigureAwait(false);
     }
 
     [TearDown]
     public async Task TearDown()
     {
-        await host.StopAsync().ConfigureAwait(false);
-        host.Dispose();
+        await this.host.StopAsync().ConfigureAwait(false);
+        this.host.Dispose();
     }
 }

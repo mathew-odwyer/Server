@@ -32,51 +32,64 @@ internal sealed class RegisterUserRequestHandlerTests
     private UserAccount userAccount;
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenLoggerIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new RegisterUserRequestHandler(null, userRegistrar, unitOfWorkFactory, userAccountRepository, actorRepository));
+        Assert.Throws<ArgumentNullException>(() => new RegisterUserRequestHandler(null, this.userRegistrar, this.unitOfWorkFactory, this.userAccountRepository, this.actorRepository));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenUserRegistrarIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenUserRegistrarIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new RegisterUserRequestHandler(logger, null, unitOfWorkFactory, userAccountRepository, actorRepository));
+        Assert.Throws<ArgumentNullException>(() => new RegisterUserRequestHandler(this.logger, null, this.unitOfWorkFactory, this.userAccountRepository, this.actorRepository));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenUnitOfWorkFactoryIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenUnitOfWorkFactoryIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new RegisterUserRequestHandler(logger, userRegistrar, null, userAccountRepository, actorRepository));
+        Assert.Throws<ArgumentNullException>(() => new RegisterUserRequestHandler(this.logger, this.userRegistrar, null, this.userAccountRepository, this.actorRepository));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenUserAccountRepositoryIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenUserAccountRepositoryIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new RegisterUserRequestHandler(logger, userRegistrar, unitOfWorkFactory, null, actorRepository));
+        Assert.Throws<ArgumentNullException>(() => new RegisterUserRequestHandler(this.logger, this.userRegistrar, this.unitOfWorkFactory, null, this.actorRepository));
+    }
 
     [Test]
-    public void ConstructorShouldThrowArgumentNullExceptionWhenActorRepositoryIsNull() =>
+    public void ConstructorShouldThrowArgumentNullExceptionWhenActorRepositoryIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => new RegisterUserRequestHandler(logger, userRegistrar, unitOfWorkFactory, userAccountRepository, null));
+        Assert.Throws<ArgumentNullException>(() => new RegisterUserRequestHandler(this.logger, this.userRegistrar, this.unitOfWorkFactory, this.userAccountRepository, null));
+    }
 
     [Test]
-    public void HandleShouldThrowArgumentNullExceptionWhenRequestIsNull() =>
+    public async Task HandleShouldThrowArgumentNullExceptionWhenRequestIsNull()
+    {
+        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => handler.Handle(null, default));
+        Assert.ThrowsAsync<ArgumentNullException>(() => this.handler.Handle(null, default));
+    }
 
     [Test]
     public async Task HandleShouldInvokeRegisterUserAsyncWhenRequestIsNotNull()
     {
         // Arrange
         var request = new RegisterUserRequest(
-            EmailAddress: userAccount.EmailAddress,
-            Username: userAccount.Username,
+            EmailAddress: this.userAccount.EmailAddress,
+            Username: this.userAccount.Username,
             Password: "password");
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
 #pragma warning disable CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
 
         // Assert
-        userRegistrar.Received(1).RegisterUserAsync(request.EmailAddress, request.Username, request.Password);
+        this.userRegistrar.Received(1).RegisterUserAsync(request.EmailAddress, request.Username, request.Password);
 
 #pragma warning restore CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
     }
@@ -86,17 +99,17 @@ internal sealed class RegisterUserRequestHandlerTests
     {
         // Arrange
         var request = new RegisterUserRequest(
-            EmailAddress: userAccount.EmailAddress,
-            Username: userAccount.Username,
+            EmailAddress: this.userAccount.EmailAddress,
+            Username: this.userAccount.Username,
             Password: "password");
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
         // Assert
 #pragma warning disable CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
 
-        unitOfWork.Received(1).SaveAsync(default);
+        this.unitOfWork.Received(1).SaveAsync(default);
 
 #pragma warning restore CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
     }
@@ -106,15 +119,15 @@ internal sealed class RegisterUserRequestHandlerTests
     {
         // Arrange
         var request = new RegisterUserRequest(
-            EmailAddress: userAccount.EmailAddress,
-            Username: userAccount.Username,
+            EmailAddress: this.userAccount.EmailAddress,
+            Username: this.userAccount.Username,
             Password: "password");
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
         // Assert
-        unitOfWorkFactory.Received(1).CreateUnitOfWork();
+        this.unitOfWorkFactory.Received(1).CreateUnitOfWork();
     }
 
     [Test]
@@ -122,17 +135,17 @@ internal sealed class RegisterUserRequestHandlerTests
     {
         // Arrange
         var request = new RegisterUserRequest(
-            EmailAddress: userAccount.EmailAddress,
-            Username: userAccount.Username,
+            EmailAddress: this.userAccount.EmailAddress,
+            Username: this.userAccount.Username,
             Password: "password");
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
 #pragma warning disable CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
 
         // Assert
-        actorRepository.Received(1).AddAsync(Arg.Any<Actor>(), default);
+        this.actorRepository.Received(1).AddAsync(Arg.Any<Actor>(), default);
 
 #pragma warning restore CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
     }
@@ -142,17 +155,17 @@ internal sealed class RegisterUserRequestHandlerTests
     {
         // Arrange
         var request = new RegisterUserRequest(
-            EmailAddress: userAccount.EmailAddress,
-            Username: userAccount.Username,
+            EmailAddress: this.userAccount.EmailAddress,
+            Username: this.userAccount.Username,
             Password: "password");
 
         // Act
-        await handler.Handle(request, default).ConfigureAwait(false);
+        await this.handler.Handle(request, default).ConfigureAwait(false);
 
 #pragma warning disable CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
 
         // Assert
-        userAccountRepository.Received(1).AddAsync(userAccount, default);
+        this.userAccountRepository.Received(1).AddAsync(this.userAccount, default);
 
 #pragma warning restore CS4014 // Because this call is not awaited, execution of the current method continues before the call is completed
     }
@@ -160,14 +173,14 @@ internal sealed class RegisterUserRequestHandlerTests
     [SetUp]
     public void Setup()
     {
-        logger = Substitute.For<ILogger<RegisterUserRequestHandler>>();
-        userRegistrar = Substitute.For<IUserRegistrar>();
-        unitOfWorkFactory = Substitute.For<IUnitOfWorkFactory>();
-        userAccountRepository = Substitute.For<IUserAccountRepository>();
-        actorRepository = Substitute.For<IActorRepository>();
-        unitOfWork = Substitute.For<IUnitOfWork>();
+        this.logger = Substitute.For<ILogger<RegisterUserRequestHandler>>();
+        this.userRegistrar = Substitute.For<IUserRegistrar>();
+        this.unitOfWorkFactory = Substitute.For<IUnitOfWorkFactory>();
+        this.userAccountRepository = Substitute.For<IUserAccountRepository>();
+        this.actorRepository = Substitute.For<IActorRepository>();
+        this.unitOfWork = Substitute.For<IUnitOfWork>();
 
-        userAccount = new UserAccount()
+        this.userAccount = new UserAccount()
         {
             EmailAddress = "test@email.com",
             Username = "username",
@@ -177,9 +190,9 @@ internal sealed class RegisterUserRequestHandlerTests
             },
         };
 
-        unitOfWorkFactory.CreateUnitOfWork().Returns(unitOfWork);
-        userRegistrar.RegisterUserAsync(userAccount.EmailAddress, userAccount.Username, "password").Returns(userAccount);
+        this.unitOfWorkFactory.CreateUnitOfWork().Returns(this.unitOfWork);
+        this.userRegistrar.RegisterUserAsync(this.userAccount.EmailAddress, this.userAccount.Username, "password").Returns(this.userAccount);
 
-        handler = new RegisterUserRequestHandler(logger, userRegistrar, unitOfWorkFactory, userAccountRepository, actorRepository);
+        this.handler = new RegisterUserRequestHandler(this.logger, this.userRegistrar, this.unitOfWorkFactory, this.userAccountRepository, this.actorRepository);
     }
 }

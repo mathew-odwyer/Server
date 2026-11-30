@@ -46,34 +46,36 @@ internal sealed class UnhandledExceptionFilterAttributeTests
     }
 
     [Test]
-    public void ConstructorShouldNotThrowExceptionWhenInvoked() =>
+    public void ConstructorShouldNotThrowExceptionWhenInvoked()
+    {
         // Act and assert
-        Assert.DoesNotThrow(() => new UnhandledExceptionFilterAttribute(logger));
+        Assert.DoesNotThrow(() => new UnhandledExceptionFilterAttribute(this.logger));
+    }
 
     [Test]
     public void OnExceptionShouldNotReturnObjectResultWhenExceptionHandled()
     {
         // Arrange
-        exceptionContext.ExceptionHandled = true;
+        this.exceptionContext.ExceptionHandled = true;
 
         // Act
-        filterAttribute.OnException(exceptionContext);
+        this.filterAttribute.OnException(this.exceptionContext);
 
         // Assert
-        Assert.That(exceptionContext.Result, Is.Null);
+        Assert.That(this.exceptionContext.Result, Is.Null);
     }
 
     [Test]
     public void OnExceptionShouldNotReturnObjectResultWhenExceptionIsNotNotFoundException()
     {
         // Arrange
-        exceptionContext.Exception = new InvalidOperationException();
+        this.exceptionContext.Exception = new InvalidOperationException();
 
         // Act
-        filterAttribute.OnException(exceptionContext);
+        this.filterAttribute.OnException(this.exceptionContext);
 
         // Assert
-        Assert.That(exceptionContext.Result, Is.Not.TypeOf<InvalidOperationException>());
+        Assert.That(this.exceptionContext.Result, Is.Not.TypeOf<InvalidOperationException>());
     }
 
     [Test]
@@ -81,17 +83,17 @@ internal sealed class UnhandledExceptionFilterAttributeTests
     {
         // Arrange
         const string message = "An unexpected error occurred. Please try again later.";
-        exceptionContext.Exception = new InvalidOperationException();
+        this.exceptionContext.Exception = new InvalidOperationException();
 
         // Act
-        filterAttribute.OnException(exceptionContext);
+        this.filterAttribute.OnException(this.exceptionContext);
 
         // Assert
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(exceptionContext.Result, Is.TypeOf<ObjectResult>());
+            Assert.That(this.exceptionContext.Result, Is.TypeOf<ObjectResult>());
 
-            var objectResult = exceptionContext.Result as ObjectResult;
+            var objectResult = this.exceptionContext.Result as ObjectResult;
             var problemDetails = objectResult.Value as ProblemDetails;
 
             Assert.That(problemDetails.Type, Is.EqualTo("https://datatracker.ietf.org/doc/html/rfc7231#section-6.6.1"));
@@ -105,30 +107,32 @@ internal sealed class UnhandledExceptionFilterAttributeTests
     public void OnExceptionShouldSetExceptionHandledToTrueWhenExceptionIsNotFoundException()
     {
         // Arrange
-        exceptionContext.Exception = new InvalidOperationException();
+        this.exceptionContext.Exception = new InvalidOperationException();
 
         // Act
-        filterAttribute.OnException(exceptionContext);
+        this.filterAttribute.OnException(this.exceptionContext);
 
         // Assert
-        Assert.That(exceptionContext.ExceptionHandled, Is.True);
+        Assert.That(this.exceptionContext.ExceptionHandled, Is.True);
     }
 
     [Test]
-    public void OnExceptionShouldThrowArgumentNullExceptionWhenContextIsNull() =>
+    public void OnExceptionShouldThrowArgumentNullExceptionWhenContextIsNull()
+    {
         // Act and assert
-        Assert.Throws<ArgumentNullException>(() => filterAttribute.OnException(null));
+        Assert.Throws<ArgumentNullException>(() => this.filterAttribute.OnException(null));
+    }
 
     [SetUp]
     public void SetUp()
     {
-        httpContext = new DefaultHttpContext();
-        routeData = new RouteData();
-        actionDescriptor = Substitute.For<ActionDescriptor>();
-        actionContext = new ActionContext(httpContext, routeData, actionDescriptor);
-        exceptionContext = new ExceptionContext(actionContext, Array.Empty<IFilterMetadata>());
-        logger = Substitute.For<ILogger<UnhandledExceptionFilterAttribute>>();
+        this.httpContext = new DefaultHttpContext();
+        this.routeData = new RouteData();
+        this.actionDescriptor = Substitute.For<ActionDescriptor>();
+        this.actionContext = new ActionContext(this.httpContext, this.routeData, this.actionDescriptor);
+        this.exceptionContext = new ExceptionContext(this.actionContext, Array.Empty<IFilterMetadata>());
+        this.logger = Substitute.For<ILogger<UnhandledExceptionFilterAttribute>>();
 
-        filterAttribute = new UnhandledExceptionFilterAttribute(logger);
+        this.filterAttribute = new UnhandledExceptionFilterAttribute(this.logger);
     }
 }
