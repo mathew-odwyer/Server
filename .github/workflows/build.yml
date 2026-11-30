@@ -42,21 +42,26 @@ jobs:
     name: Build Room Service
     runs-on: windows-latest
     if: github.event.pull_request.draft == false
+    env:
+      GAMEMAKER_ACCESS_KEY: ${{ secrets.ACCESS_KEY }}
 
     steps:
       - uses: actions/checkout@v4
-    
-      - name: Setup
-        id: igor
-        uses: bscotch/igor-setup@v1.4.2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          cache: true # Cache the runtime for subsequent builds.
-          access-key: ${{secrets.ACCESS_KEY}} # https://gamemaker.io/account/access-keys
-          target-yyp: ${{ github.workspace }}/src/Room/Room.yyp
+          node-version: "22"
+
+      - name: Cache GameMaker runtime
+        uses: actions/cache@v4
+        with:
+          path: .gmcache
+          key: ${{ runner.os }}-gmcache-windows
+
+      - name: Sign in to GameMaker
+        if: env.GAMEMAKER_ACCESS_KEY != ''
+        run: npx --yes @gamemaker/gm-cli@latest login "$env:GAMEMAKER_ACCESS_KEY"
 
       - name: Build
-        uses: bscotch/igor-build@v1.3.3
-        with:
-          yyc: false # Compile using VM instead of YYC.
-          yyp-path: ${{ github.workspace }}/src/Room/Room.yyp
-          user-dir: ${{ steps.igor.outputs.user-dir }}
+        run: npx --yes @gamemaker/gm-cli@latest compile src/Room/Room.yyp --target windows --runtime vm --cache-dir .gmcache
