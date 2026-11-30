@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ValidationError",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ValidationError",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Extensions/GMFoundation/GMErrors/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
