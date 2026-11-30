@@ -477,3 +477,5 @@ dotnet_diagnostic.RCS1282.severity = warning
 dotnet_diagnostic.RCS1228.severity = warning
 
 dotnet_diagnostic.CA1308.severity = suggestion
+
+dotnet_diagnostic.IDE0046.severity = suggestion
