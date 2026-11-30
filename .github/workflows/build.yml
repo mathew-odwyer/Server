@@ -51,7 +51,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
 
       - name: Cache GameMaker runtime
         uses: actions/cache@v4
@@ -61,7 +61,7 @@ jobs:
 
       - name: Sign in to GameMaker
         if: env.GAMEMAKER_ACCESS_KEY != ''
-        run: npx --yes @gamemaker/gm-cli@latest login "$env:GAMEMAKER_ACCESS_KEY"
+        run: npx --yes @gamemaker/gm-cli@latest login "$env:GAMEMAKER_ACCESS_KEY" --cache-dir .gmcache
 
       - name: Build
         run: npx --yes @gamemaker/gm-cli@latest compile src/Room/Room.yyp --target windows --runtime vm --cache-dir .gmcache
