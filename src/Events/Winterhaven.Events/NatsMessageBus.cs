@@ -102,16 +102,35 @@ internal sealed class NatsMessageBus : IMessageBus
         if (error.ValueKind != JsonValueKind.Object)
             throw new JsonException("The message-bus error response must be an object.");
 
-        int code = error.GetProperty("code").GetInt32();
+        int code = GetErrorCode(error);
         string message = error.GetProperty("message").GetString()
             ?? throw new JsonException("The message-bus error response must include a message.");
-
+        
         throw code switch
         {
             400 => new ValidationException(message),
             401 => new AuthorizationException(message),
             _ => new InvalidOperationException("An unexpected error occurred. Please try again later."),
         };
+    }
+
+    private static int GetErrorCode(JsonElement error)
+    {
+        if (!error.TryGetProperty("code", out var codeElement) || codeElement.ValueKind != JsonValueKind.Number)
+            throw new JsonException("The message-bus error response must include a numeric code.");
+
+        if (codeElement.TryGetInt32(out int code))
+            return code;
+
+        if (codeElement.TryGetDecimal(out decimal codeValue)
+            && codeValue >= int.MinValue
+            && codeValue <= int.MaxValue
+            && decimal.Truncate(codeValue) == codeValue)
+        {
+            return decimal.ToInt32(codeValue);
+        }
+
+        throw new JsonException("The message-bus error response code must be a 32-bit integer.");
     }
 
     public async Task<IAsyncDisposable> SubscribeAsync<TData>(
