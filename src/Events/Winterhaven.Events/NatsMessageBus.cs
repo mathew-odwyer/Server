@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -47,6 +48,70 @@ internal sealed class NatsMessageBus : IMessageBus
         {
             throw new MessageBusException($"Failed to publish event: '{subject}'", ex);
         }
+    }
+
+    public async Task<TResponse> RequestAsync<TRequest, TResponse>(
+        TRequest data,
+        PublishOptions? options = null,
+        CancellationToken cancellationToken = default)
+        where TRequest : IEvent
+        where TResponse : notnull
+    {
+        ArgumentNullException.ThrowIfNull(data);
+
+        var requestOptions = options ?? new PublishOptions();
+        string subject = TRequest.GetPublishEventRoute(requestOptions);
+        this.logger.LogTrace("Requesting message of type '{MessageType}' from subject '{Subject}'", typeof(TRequest).FullName, subject);
+
+        var reply = await this.SendRequestAsync(data, subject, cancellationToken).ConfigureAwait(false);
+        ThrowIfErrorResponse(reply.Data);
+
+        if (reply.Data.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
+        {
+            throw new MessageBusException($"Received an empty response for request: '{subject}'");
+        }
+
+        return reply.Data.Deserialize<TResponse>()
+            ?? throw new MessageBusException($"Received an empty response for request: '{subject}'");
+    }
+
+    private async Task<NatsMsg<JsonElement>> SendRequestAsync<TRequest>(
+        TRequest data,
+        string subject,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await this.connection.RequestAsync<TRequest, JsonElement>(
+                subject: subject,
+                data: data,
+                cancellationToken: cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (NatsException ex)
+        {
+            throw new MessageBusException($"Failed to request event: '{subject}'", ex);
+        }
+    }
+
+    private static void ThrowIfErrorResponse(JsonElement response)
+    {
+        if (response.ValueKind != JsonValueKind.Object || !response.TryGetProperty("error", out var error))
+            return;
+
+        if (error.ValueKind != JsonValueKind.Object)
+            throw new JsonException("The message-bus error response must be an object.");
+
+        int code = error.GetProperty("code").GetInt32();
+        string message = error.GetProperty("message").GetString()
+            ?? throw new JsonException("The message-bus error response must include a message.");
+
+        throw code switch
+        {
+            400 => new ValidationException(message),
+            401 => new AuthorizationException(message),
+            _ => new InvalidOperationException("An unexpected error occurred. Please try again later."),
+        };
     }
 
     public async Task<IAsyncDisposable> SubscribeAsync<TData>(
