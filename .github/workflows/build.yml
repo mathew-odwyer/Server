@@ -42,8 +42,6 @@ jobs:
     name: Build Room Service
     runs-on: windows-latest
     if: github.event.pull_request.draft == false
-    env:
-      GAMEMAKER_ACCESS_KEY: ${{ secrets.ACCESS_KEY }}
 
     steps:
       - uses: actions/checkout@v4
@@ -58,10 +56,6 @@ jobs:
         with:
           path: .gmcache
           key: ${{ runner.os }}-gmcache-windows
-
-      - name: Sign in to GameMaker
-        if: env.GAMEMAKER_ACCESS_KEY != ''
-        run: npx --yes @gamemaker/gm-cli@latest login "$env:GAMEMAKER_ACCESS_KEY" --cache-dir .gmcache
 
       - name: Build
         run: npx --yes @gamemaker/gm-cli@latest compile src/Room/Room.yyp --target windows --runtime vm --cache-dir .gmcache
