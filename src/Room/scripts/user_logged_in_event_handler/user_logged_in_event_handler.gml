@@ -22,7 +22,7 @@ function user_logged_in_event_handler(event)
     if (player_exists(identifier))
     {
         _logger.log(log_type.warning, $"Player with ID '{identifier}' already exists in this room.");
-        throw new Error($"Player with ID '{identifier}' already exists in this room.");
+        throw new UserError($"Player with ID '{identifier}' already exists in this room.");
     }
 
     _logger.log(log_type.debug, $"Adding player to room with ID: '{identifier}'...");
