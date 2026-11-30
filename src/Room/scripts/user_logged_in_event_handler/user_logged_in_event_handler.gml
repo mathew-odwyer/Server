@@ -22,7 +22,7 @@ function user_logged_in_event_handler(event)
     if (player_exists(identifier))
     {
         _logger.log(log_type.warning, $"Player with ID '{identifier}' already exists in this room.");
-        return;
+        throw new Error($"Player with ID '{identifier}' already exists in this room.");
     }
 
     _logger.log(log_type.debug, $"Adding player to room with ID: '{identifier}'...");
@@ -31,7 +31,7 @@ function user_logged_in_event_handler(event)
         bearer: access_token,
     });
 
-    player_client
+    return player_client
         .get_async()
         .next(method({_logger}, function(response)
         {
@@ -40,42 +40,46 @@ function user_logged_in_event_handler(event)
             /// @type {Id.Instance.obj_player}
             var inst = instance_create_layer(response.x, response.y, "Instances", obj_player);
 
-            try
+            inst.name = response.name;
+            inst.identifier = response.id;
+
+            var snapshot = player_snapshot(inst);
+
+            with (obj_player)
             {
-                inst.name = response.name;
-                inst.identifier = response.id;
-
-                var snapshot = player_snapshot(inst);
-
-                with (obj_player)
+                if (self.identifier == inst.identifier)
                 {
-                    if (self.identifier == inst.identifier)
-                    {
-                        continue;
-                    }
-
-                    notify("room.player.join", snapshot);
-                    array_push(players, player_snapshot(self));
+                    continue;
                 }
 
-                inst.notify("room.player.synchronize", {
-                    player: snapshot,
-                    players: players,
-                    map: {
-                        data: obj_map_loader.map_data,
-                    }
-                });
-            }
-            catch (ex)
-            {
-                instance_destroy(inst);
-                throw ex;
+                notify("room.player.join", snapshot);
+                array_push(players, player_snapshot(self));
             }
 
+            inst.notify("room.player.synchronize", {
+                player: snapshot,
+                players: players,
+                map: {
+                    data: obj_map_loader.map_data,
+                }
+            });
+
             _logger.log(log_type.information, $"Player joined room with ID: '{inst.identifier}'");
+
+            return { Success: true };
         }))
         .fail(method({_logger, identifier}, function(error)
         {
             _logger.log(log_type.error, $"Failed to add player '{identifier}' to room: '{error}'");
+
+            with (obj_player)
+            {
+                if (self.identifier == identifier)
+                {
+                    instance_destroy(self);
+                }
+            }
+
+            throw error;
         }));
 }
