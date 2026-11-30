@@ -29,6 +29,21 @@ public interface IMessageBus
         where TData : IEvent;
 
     /// <summary>
+    /// Sends a request and waits for a response.
+    /// </summary>
+    /// <typeparam name="TRequest">The request event type.</typeparam>
+    /// <typeparam name="TResponse">The response type.</typeparam>
+    /// <param name="data">The request data.</param>
+    /// <param name="options">Options used to determine the request subject.</param>
+    /// <param name="cancellationToken">The token used to cancel the request.</param>
+    public Task<TResponse> RequestAsync<TRequest, TResponse>(
+        TRequest data,
+        PublishOptions? options = null,
+        CancellationToken cancellationToken = default)
+        where TRequest : IEvent
+        where TResponse : notnull;
+
+    /// <summary>
     /// </summary>
     /// <typeparam name="TData"></typeparam>
     /// <param name="consumer"></param>
