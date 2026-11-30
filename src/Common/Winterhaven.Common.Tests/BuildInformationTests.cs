@@ -1,5 +1,6 @@
 ﻿using System;
 using NUnit.Framework;
+using NuGet.Versioning;
 
 namespace Winterhaven.Common.Tests;
 
@@ -9,7 +10,7 @@ internal sealed class BuildInformationTests
     [Test]
     public void VersionShouldReturnValidSemVer()
     {
-        string version = BuildInformation.Version;
-        Assert.DoesNotThrow(() => Version.Parse(version), $"Version '{version}' is not a valid semantic version.");
+        Assert.That(SemanticVersion.TryParse(BuildInformation.Version, out _), Is.True,
+            $"Version '{BuildInformation.Version}' is not a valid semantic version.");
     }
 }
