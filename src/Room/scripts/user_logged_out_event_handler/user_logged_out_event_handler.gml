@@ -24,7 +24,7 @@ function user_logged_out_event_handler(event)
     if (player == noone)
     {
         _logger.log(log_type.warning, $"Player with ID '{identifier}' doesn't exist in this room.");
-        return;
+        throw new UserError($"Player with ID '{identifier}' doesn't exist in this room.");
     }
 
     _logger.log(log_type.debug, $"Removing player from room with ID: '{identifier}'...");
