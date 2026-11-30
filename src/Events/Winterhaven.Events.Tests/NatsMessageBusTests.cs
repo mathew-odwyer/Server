@@ -122,6 +122,19 @@ internal sealed class NatsMessageBusTests
     }
 
     [Test]
+    public async Task RequestAsyncShouldThrowAuthorizationExceptionWhenErrorCodeIsWholeDecimalNumber()
+    {
+        using var response = JsonDocument.Parse("{\"error\":{\"code\":401.0,\"message\":\"Not authorized\"}}");
+        this.SetUpRequestResponse(response.RootElement.Clone());
+
+        var exception = await Assert.ThrowsAsync<AuthorizationException>(() =>
+            this.messageBus.RequestAsync<UserLoggedInEvent, string>(new UserLoggedInEvent(Guid.NewGuid(), "token")))
+            .ConfigureAwait(false);
+
+        Assert.That(exception.Message, Is.EqualTo("Not authorized"));
+    }
+
+    [Test]
     public async Task RequestAsyncShouldThrowInvalidOperationExceptionForUnmappedErrorCode()
     {
         using var response = JsonDocument.Parse("{\"error\":{\"code\":0,\"message\":\"Bad Request\"}}");
