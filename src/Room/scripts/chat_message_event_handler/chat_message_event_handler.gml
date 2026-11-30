@@ -20,6 +20,9 @@ function chat_message_event_handler(event)
 
     if (player == noone)
     {
+        // No real need to send a notification back to the client here.
+        // This is because the client should not be sending messages for players that do not exist.
+        // So if it fails, just fail silently and log a warning.
         _logger.log(log_type.warning, $"Failed to locate player with ID: '{event.SenderId}'");
         return;
     }

@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#91] - Gateway Server (_by [@mathew-odwyer]_).
 - [#189] - Send Chat Failure Message when Sending Message Fails (_by [@mathew-odwyer]_).
 - [#245] - Add Loading Screen during Login (_by [@mathew-odwyer]_).
+- [#269] - NATS Request-Reply & Command/Event Separation (_by [@mathew-odwyer]_).
 
 ### Removed
 
@@ -86,6 +87,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [v0.2.0]: https://github.com/mathew-odwyer/Server/releases/tag/v0.2.0
 [v0.1.0]: https://github.com/mathew-odwyer/Server/releases/tag/v0.0.1
 
+[#269]: https://github.com/mathew-odwyer/Server/issues/269
 [#167]: https://github.com/mathew-odwyer/Server/issues/167
 [#231]: https://github.com/mathew-odwyer/Server/issues/231
 [#162]: https://github.com/mathew-odwyer/Server/issues/162

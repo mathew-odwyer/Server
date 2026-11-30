@@ -104,7 +104,7 @@ internal sealed class UserAccountServiceTests
     }
 
     [Test]
-    public async Task LoginAsyncShouldInvokeMessageBusPublishAsyncWhenUserLoggedIn()
+    public async Task LoginAsyncShouldInvokeMessageBusRequestAsyncWhenUserLoggedIn()
     {
         // Arrange
         const string username = "test-user";
@@ -124,7 +124,7 @@ internal sealed class UserAccountServiceTests
         await this.userAccountService.LoginAsync(username, password).ConfigureAwait(false);
 
         // Assert
-        await this.messageBus.Received(1).PublishAsync(
+        await this.messageBus.Received(1).RequestAsync<UserLoggedInEvent, UserLoggedInResponse>(
             Arg.Is<UserLoggedInEvent>(msg =>
                 msg.UserAccountId == testSession.UserAccountId &&
                 msg.AccessToken == testSession.AccessToken),

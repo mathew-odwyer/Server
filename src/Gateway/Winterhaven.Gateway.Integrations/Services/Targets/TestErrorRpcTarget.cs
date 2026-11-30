@@ -11,7 +11,7 @@ namespace Winterhaven.Gateway.Integrations.Services.Targets;
 internal sealed class TestErrorRpcTarget : IRpcTarget
 {
     [JsonRpcMethod("error.chat", UseSingleObjectParameterDeserialization = true)]
-    public static void GenerateChatdError(CancellationToken cancellationToken = default)
+    public static void GenerateChatError(CancellationToken cancellationToken = default)
     {
         throw new ChatMessageException("This is the message lol.");
     }

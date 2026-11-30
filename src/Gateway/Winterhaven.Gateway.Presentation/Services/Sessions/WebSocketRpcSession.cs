@@ -63,6 +63,7 @@ internal sealed class WebSocketRpcSession : IWebSocketRpcSession
         // Ensure that the connection will be closed if the user session is invalidated.
         void OnSessionInvalidated(object? sender, EventArgs e)
         {
+            // TODO: Write issue about this being a problem.
             if (!rpc.IsDisposed)
             {
                 rpc.Dispose();

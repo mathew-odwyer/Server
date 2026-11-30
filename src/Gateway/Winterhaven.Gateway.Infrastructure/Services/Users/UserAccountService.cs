@@ -11,6 +11,8 @@ using Winterhaven.Gateway.Core.Application.Services.Users;
 
 namespace Winterhaven.Gateway.Infrastructure.Services.Users;
 
+internal sealed record UserLoggedInResponse(bool Success);
+
 internal sealed class UserAccountService : IUserAccountService
 {
     private readonly ILogger<UserAccountService> logger;
@@ -75,15 +77,28 @@ internal sealed class UserAccountService : IUserAccountService
 
         try
         {
-            await this.messageBus.PublishAsync(
-                data: notification,
-                cancellationToken: cancellationToken)
+            // Assume that if the message bus request fails, the user login should be rolled back and the session invalidated.
+            // No need to check the response here, as we don't care about the response, just that it was successful.
+            await this.messageBus.RequestAsync<UserLoggedInEvent, UserLoggedInResponse>(
+                    data: notification,
+                    cancellationToken: cancellationToken)
                 .ConfigureAwait(false);
         }
-        catch (MessageBusException)
+        catch (MessageBusException ex)
         {
-            //// If for some reason we failed to publish on login, rollback and invalidate the user session.
+            //// If for some reason the login request failed, rollback and invalidate the user session.
             //// Re-throw to return an internal server error to the client.
+            this.logger.LogError("User login request failed for user: '{Username}': {Exception}", username, ex.Message);
+            this.userSessionManager.InvalidateUserSession();
+            throw;
+        }
+        catch (AuthorizationException ex)
+        {
+            //// If for some reason the login request failed due to authorization, rollback and invalidate the user session.
+            //// Re-throw to return an internal server error to the client.
+            //// Log the error here since the server will not log it after the session has been invalidated.
+            //// TODO: Remove this once we sort out the event forwarders start/stop lifecycle as well as stop disconnecting the client if the user isn't authorized.
+            this.logger.LogError("User login request failed due to authorization for user: '{Username}': {Exception}", username, ex.Message);
             this.userSessionManager.InvalidateUserSession();
             throw;
         }
