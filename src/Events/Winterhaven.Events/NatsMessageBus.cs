@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -66,7 +68,7 @@ internal sealed class NatsMessageBus : IMessageBus
         var reply = await this.SendRequestAsync(data, subject, cancellationToken).ConfigureAwait(false);
         ThrowIfErrorResponse(reply.Data);
 
-        if (reply.Data.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
+        if (reply.Data is null)
         {
             throw new MessageBusException($"Received an empty response for request: '{subject}'");
         }
@@ -75,14 +77,14 @@ internal sealed class NatsMessageBus : IMessageBus
             ?? throw new MessageBusException($"Received an empty response for request: '{subject}'");
     }
 
-    private async Task<NatsMsg<JsonElement>> SendRequestAsync<TRequest>(
+    private async Task<NatsMsg<JsonNode>> SendRequestAsync<TRequest>(
         TRequest data,
         string subject,
         CancellationToken cancellationToken)
     {
         try
         {
-            return await this.connection.RequestAsync<TRequest, JsonElement>(
+            return await this.connection.RequestAsync<TRequest, JsonNode>(
                 subject: subject,
                 data: data,
                 cancellationToken: cancellationToken)
@@ -94,24 +96,33 @@ internal sealed class NatsMessageBus : IMessageBus
         }
     }
 
-    private static void ThrowIfErrorResponse(JsonElement response)
+    private static void ThrowIfErrorResponse(JsonNode? response)
     {
-        if (response.ValueKind != JsonValueKind.Object || !response.TryGetProperty("error", out var error))
+        if (response is not JsonObject responseObject || !responseObject.TryGetPropertyValue("error", out var error))
             return;
 
-        if (error.ValueKind != JsonValueKind.Object)
-            throw new JsonException("The message-bus error response must be an object.");
+        var messageBusError = error?.Deserialize<MessageBusError>()
+            ?? throw new JsonException("The message-bus error response must be an object.");
 
-        int code = error.GetProperty("code").GetInt32();
-        string message = error.GetProperty("message").GetString()
+        string message = messageBusError.Message
             ?? throw new JsonException("The message-bus error response must include a message.");
 
-        throw code switch
+        throw messageBusError.Code switch
         {
             400 => new ValidationException(message),
             401 => new AuthorizationException(message),
             _ => new InvalidOperationException("An unexpected error occurred. Please try again later."),
         };
+    }
+
+    private sealed record MessageBusError
+    {
+        [JsonPropertyName("code")]
+        public int? Code { get; init; }
+
+        [JsonPropertyName("message")]
+        [JsonRequired]
+        public string Message { get; init; } = string.Empty;
     }
 
     public async Task<IAsyncDisposable> SubscribeAsync<TData>(

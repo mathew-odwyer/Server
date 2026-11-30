@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
@@ -79,17 +79,17 @@ internal sealed class NatsMessageBusTests
     [Test]
     public async Task RequestAsyncShouldReturnResponseAndUseRequestSubjectWhenInvoked()
     {
-        using var response = JsonDocument.Parse("\"response\"");
+        var response = JsonNode.Parse("\"response\"");
         var expectedRequest = new UserLoggedInEvent(Guid.NewGuid(), "token");
         var cancellationToken = new CancellationToken();
-        this.SetUpRequestResponse(response.RootElement.Clone());
+        this.SetUpRequestResponse(response);
 
         string actual = await this.messageBus.RequestAsync<UserLoggedInEvent, string>(
             expectedRequest,
             cancellationToken: cancellationToken).ConfigureAwait(false);
 
         Assert.That(actual, Is.EqualTo("response"));
-        await this.connection.Received(1).RequestAsync<UserLoggedInEvent, JsonElement>(
+        await this.connection.Received(1).RequestAsync<UserLoggedInEvent, JsonNode>(
             subject: UserLoggedInEvent.GetPublishEventRoute(new PublishOptions()),
             data: Arg.Is<UserLoggedInEvent>(request => request.UserAccountId == expectedRequest.UserAccountId),
             cancellationToken: cancellationToken).ConfigureAwait(false);
@@ -98,8 +98,8 @@ internal sealed class NatsMessageBusTests
     [Test]
     public async Task RequestAsyncShouldThrowValidationExceptionWhenErrorCodeIs400()
     {
-        using var response = JsonDocument.Parse("{\"error\":{\"code\":400,\"message\":\"Invalid request\"}}");
-        this.SetUpRequestResponse(response.RootElement.Clone());
+        var response = JsonNode.Parse("{\"error\":{\"code\":400,\"message\":\"Invalid request\"}}");
+        this.SetUpRequestResponse(response);
 
         var exception = await Assert.ThrowsAsync<ValidationException>(() =>
             this.messageBus.RequestAsync<UserLoggedInEvent, string>(new UserLoggedInEvent(Guid.NewGuid(), "token")))
@@ -111,8 +111,8 @@ internal sealed class NatsMessageBusTests
     [Test]
     public async Task RequestAsyncShouldThrowAuthorizationExceptionWhenErrorCodeIs401()
     {
-        using var response = JsonDocument.Parse("{\"error\":{\"code\":401,\"message\":\"Not authorized\"}}");
-        this.SetUpRequestResponse(response.RootElement.Clone());
+        var response = JsonNode.Parse("{\"error\":{\"code\":401,\"message\":\"Not authorized\"}}");
+        this.SetUpRequestResponse(response);
 
         var exception = await Assert.ThrowsAsync<AuthorizationException>(() =>
             this.messageBus.RequestAsync<UserLoggedInEvent, string>(new UserLoggedInEvent(Guid.NewGuid(), "token")))
@@ -124,8 +124,8 @@ internal sealed class NatsMessageBusTests
     [Test]
     public async Task RequestAsyncShouldThrowInvalidOperationExceptionForUnmappedErrorCode()
     {
-        using var response = JsonDocument.Parse("{\"error\":{\"code\":0,\"message\":\"Bad Request\"}}");
-        this.SetUpRequestResponse(response.RootElement.Clone());
+        var response = JsonNode.Parse("{\"error\":{\"code\":0,\"message\":\"Bad Request\"}}");
+        this.SetUpRequestResponse(response);
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
             this.messageBus.RequestAsync<UserLoggedInEvent, string>(new UserLoggedInEvent(Guid.NewGuid(), "token")))
@@ -138,10 +138,23 @@ internal sealed class NatsMessageBusTests
     }
 
     [Test]
+    public async Task RequestAsyncShouldThrowInvalidOperationExceptionWhenErrorCodeIsMissing()
+    {
+        var response = JsonNode.Parse("{\"error\":{\"message\":\"Bad Request\"}}");
+        this.SetUpRequestResponse(response);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            this.messageBus.RequestAsync<UserLoggedInEvent, string>(new UserLoggedInEvent(Guid.NewGuid(), "token")))
+            .ConfigureAwait(false);
+
+        Assert.That(exception.Message, Is.EqualTo("An unexpected error occurred. Please try again later."));
+    }
+
+    [Test]
     public async Task RequestAsyncShouldThrowValidationExceptionForBadRequestErrorCode()
     {
-        using var response = JsonDocument.Parse("{\"error\":{\"code\":400,\"message\":\"Bad Request\"}}");
-        this.SetUpRequestResponse(response.RootElement.Clone());
+        var response = JsonNode.Parse("{\"error\":{\"code\":400,\"message\":\"Bad Request\"}}");
+        this.SetUpRequestResponse(response);
 
         var exception = await Assert.ThrowsAsync<ValidationException>(() =>
             this.messageBus.RequestAsync<UserLoggedInEvent, string>(new UserLoggedInEvent(Guid.NewGuid(), "token")))
@@ -156,8 +169,8 @@ internal sealed class NatsMessageBusTests
     [Test]
     public async Task RequestAsyncShouldThrowAuthorizationExceptionForUnauthorizedErrorCode()
     {
-        using var response = JsonDocument.Parse("{\"error\":{\"code\":401,\"message\":\"Unauthorized\"}}");
-        this.SetUpRequestResponse(response.RootElement.Clone());
+        var response = JsonNode.Parse("{\"error\":{\"code\":401,\"message\":\"Unauthorized\"}}");
+        this.SetUpRequestResponse(response);
 
         var exception = await Assert.ThrowsAsync<AuthorizationException>(() =>
             this.messageBus.RequestAsync<UserLoggedInEvent, string>(new UserLoggedInEvent(Guid.NewGuid(), "token")))
@@ -421,15 +434,15 @@ internal sealed class NatsMessageBusTests
             Arg.Any<Func<object, Exception, string>>());
     }
 
-    private void SetUpRequestResponse(JsonElement response)
+    private void SetUpRequestResponse(JsonNode response)
     {
 #pragma warning disable CA2012
         this.connection
-            .RequestAsync<UserLoggedInEvent, JsonElement>(
+            .RequestAsync<UserLoggedInEvent, JsonNode>(
                 Arg.Any<string>(),
                 Arg.Any<UserLoggedInEvent>(),
                 cancellationToken: Arg.Any<CancellationToken>())
-            .Returns(_ => ValueTask.FromResult(new NatsMsg<JsonElement> { Data = response }));
+            .Returns(_ => ValueTask.FromResult(new NatsMsg<JsonNode> { Data = response }));
 #pragma warning restore CA2012
     }
 
