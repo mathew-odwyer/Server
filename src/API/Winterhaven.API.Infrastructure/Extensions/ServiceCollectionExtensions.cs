@@ -109,6 +109,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISecureTokenHasher, SecureTokenHasher>();
 
         services.AddSingleton<IRoomRegistry, RoomRegistry>();
+        services.AddSingleton<IRoomMapReader, RoomMapReader>();
 
         return services;
     }
