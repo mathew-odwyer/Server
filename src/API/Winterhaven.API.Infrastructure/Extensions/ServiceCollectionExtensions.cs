@@ -12,6 +12,7 @@ using Winterhaven.API.Core.Application.Behaviours;
 using Winterhaven.API.Core.Application.Contexts.Users;
 using Winterhaven.API.Core.Application.Requests.Users.LoginUser;
 using Winterhaven.API.Core.Application.Requests.Users.RegisterUser;
+using Winterhaven.API.Core.Application.Services.Rooms;
 using Winterhaven.API.Core.Application.Services.Security;
 using Winterhaven.API.Core.Application.Services.Users;
 using Winterhaven.API.Core.Application.Work;
@@ -19,7 +20,9 @@ using Winterhaven.API.Core.Application.Work.Players;
 using Winterhaven.API.Core.Application.Work.Users;
 using Winterhaven.API.Infrastructure.Contexts;
 using Winterhaven.API.Infrastructure.Interceptors;
+using Winterhaven.API.Infrastructure.Options.Rooms;
 using Winterhaven.API.Infrastructure.Options.Security;
+using Winterhaven.API.Infrastructure.Services.Rooms;
 using Winterhaven.API.Infrastructure.Services.Security;
 using Winterhaven.API.Infrastructure.Services.Users;
 using Winterhaven.API.Infrastructure.Work;
@@ -89,6 +92,7 @@ public static class ServiceCollectionExtensions
             .RegisterServicesFromAssemblyContaining<RegisterUserRequestHandler>());
 
         services.AddValidatedOptions<JwtOptions>(configuration);
+        services.AddValidatedOptions<RoomStorageOptions>(configuration);
 
         services.AddScoped<IUnitOfWorkFactory, UnitOfWorkFactory>();
 
@@ -103,6 +107,8 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<ISecureTokenFactory, SecureTokenFactory>();
         services.AddScoped<ISecureTokenHasher, SecureTokenHasher>();
+
+        services.AddSingleton<IRoomRegistry, RoomRegistry>();
 
         return services;
     }
