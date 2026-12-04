@@ -1,12 +1,12 @@
 {
   "$GMScript":"v1",
-  "%Name":"MapClient",
+  "%Name":"RoomClient",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"MapClient",
+  "name":"RoomClient",
   "parent":{
-    "name":"Maps",
-    "path":"folders/Scripts/Network/HTTP/Clients/Maps.yy",
+    "name":"Rooms",
+    "path":"folders/Scripts/Network/HTTP/Clients/Rooms.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

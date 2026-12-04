@@ -10,23 +10,25 @@ map_data = undefined;
 /// @description The logger.
 _logger = new Logger(nameof(obj_map_loader));
 
-/// @type {Struct.MapClient}
-/// @description The map client used to fetch and load the servers map.
-_map_client = new MapClient({ x_api_key: api_key });
+/// @type {Struct.RoomClient}
+/// @description The room client used to fetch and load the servers room data (maps, sounds, etc).
+_room_client = new RoomClient({ x_api_key: api_key });
 
-_logger.log(log_type.debug, "Loading map...");
+_logger.log(log_type.debug, "Loading room...");
 
-_map_client
-	.get_async("bellmare_tavern")
+_room_client
+	.get_async({ room_id: environment_get_variable("ROOM_ID") })
 	.next(method(self, function(response)
 	{
-		map_data = response.data;
-		map_load_map(response.data);
+        show_debug_message(json_stringify(response, true));
+
+		map_data = response.map_data;
+		map_load_map(map_data);
 		
-		_logger.log(log_type.information, $"Loaded map: '{response.name}'");
+		_logger.log(log_type.information, $"Loaded room: '{response.name}'");
 	}))
 	.fail(method({_logger}, function(error)
 	{
-		_logger.log(log_type.error, $"Failed to load map data: {error}");
-		throw new Error($"Failed to map load map data", error);
+		_logger.log(log_type.error, $"Failed to load room data: {error}");
+		throw new Error($"Failed to load room data", error);
 	}));

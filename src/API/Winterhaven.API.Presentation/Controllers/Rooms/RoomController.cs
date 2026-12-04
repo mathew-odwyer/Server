@@ -25,7 +25,7 @@ public sealed class RoomController : ApiControllerBase
 
     [HttpGet]
     [Authorize(AuthenticationSchemes = WinterhavenBearerDefaults.ServerAuthenticationScheme)]
-    public async Task<IActionResult> Get([FromQuery] GetRoomRequestDto requestDto, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Get([FromBody] GetRoomRequestDto requestDto, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(requestDto);
 
