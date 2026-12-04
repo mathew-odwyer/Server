@@ -12,7 +12,6 @@ using Winterhaven.API.Core.Application.Behaviours;
 using Winterhaven.API.Core.Application.Contexts.Users;
 using Winterhaven.API.Core.Application.Requests.Users.LoginUser;
 using Winterhaven.API.Core.Application.Requests.Users.RegisterUser;
-using Winterhaven.API.Core.Application.Services.Maps;
 using Winterhaven.API.Core.Application.Services.Security;
 using Winterhaven.API.Core.Application.Services.Users;
 using Winterhaven.API.Core.Application.Work;
@@ -20,9 +19,7 @@ using Winterhaven.API.Core.Application.Work.Players;
 using Winterhaven.API.Core.Application.Work.Users;
 using Winterhaven.API.Infrastructure.Contexts;
 using Winterhaven.API.Infrastructure.Interceptors;
-using Winterhaven.API.Infrastructure.Options.Maps;
 using Winterhaven.API.Infrastructure.Options.Security;
-using Winterhaven.API.Infrastructure.Services.Maps;
 using Winterhaven.API.Infrastructure.Services.Security;
 using Winterhaven.API.Infrastructure.Services.Users;
 using Winterhaven.API.Infrastructure.Work;
@@ -42,10 +39,18 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<AuditableEntitySaveChangesInterceptor>();
 
-        var builder = new SqlConnectionStringBuilder(configuration.GetConnectionString("Docker"))
+        string connectionStringName = configuration["DatabaseOptions:ConnectionStringName"]
+            ?? throw new InvalidOperationException("DatabaseOptions:ConnectionStringName is not configured.");
+
+        string connectionString = configuration.GetConnectionString(connectionStringName)
+            ?? throw new InvalidOperationException($"Connection string '{connectionStringName}' is not configured.");
+
+        var builder = new SqlConnectionStringBuilder(connectionString);
+        
+        if (!builder.IntegratedSecurity && !string.IsNullOrWhiteSpace(configuration["MSSQL_SA_PASSWORD"]))
         {
-            Password = configuration["MSSQL_SA_PASSWORD"],
-        };
+            builder.Password = configuration["MSSQL_SA_PASSWORD"];
+        }
 
         services.AddDbContext<DbContext, DatabaseContext>((provider, options) =>
         {
@@ -84,7 +89,6 @@ public static class ServiceCollectionExtensions
             .RegisterServicesFromAssemblyContaining<RegisterUserRequestHandler>());
 
         services.AddValidatedOptions<JwtOptions>(configuration);
-        services.AddValidatedOptions<MapStorageOptions>(configuration);
 
         services.AddScoped<IUnitOfWorkFactory, UnitOfWorkFactory>();
 
@@ -99,8 +103,6 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<ISecureTokenFactory, SecureTokenFactory>();
         services.AddScoped<ISecureTokenHasher, SecureTokenHasher>();
-
-        services.AddSingleton<IMapLocator, MapLocator>();
 
         return services;
     }

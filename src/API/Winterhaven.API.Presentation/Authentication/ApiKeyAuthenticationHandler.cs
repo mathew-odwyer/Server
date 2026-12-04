@@ -18,7 +18,10 @@ internal sealed class ApiKeyAuthenticationHandler : AuthenticationHandler<Authen
         IOptionsMonitor<AuthenticationSchemeOptions> options,
         ILoggerFactory logger,
         UrlEncoder encoder)
-        : base(options, logger, encoder) => this.apiOptions = apiOptions ?? throw new ArgumentNullException(nameof(apiOptions));
+        : base(options, logger, encoder)
+    {
+        this.apiOptions = apiOptions ?? throw new ArgumentNullException(nameof(apiOptions));
+    }
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
