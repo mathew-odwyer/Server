@@ -1,0 +1,15 @@
+﻿{
+  "defaultRoomId": "899274C3-1289-4ADF-9C7B-538359A133C2",
+  "rooms": [
+    {
+      "id": "899274C3-1289-4ADF-9C7B-538359A133C2",
+      "name": "Bellmare Tavern",
+      "mapPath": "bellmare/tavern.tmx"
+    },
+    {
+      "id": "1A69C91A-69E3-4AD5-9D90-39E67910104B",
+      "name": "Bellmare City",
+      "mapPath": "bellmare/city.tmx"
+    }
+  ]
+}
