@@ -111,6 +111,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IRoomRegistry, RoomRegistry>();
         services.AddSingleton<IRoomMapReader, RoomMapReader>();
 
+        // Startup services.
+        // These services are required to ensure that all resources are loaded and available before the application starts accepting requests.
+        services.AddHostedService<RoomRegistryStartupService>();
+
         return services;
     }
 }
