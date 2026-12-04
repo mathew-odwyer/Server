@@ -9,6 +9,9 @@ namespace Winterhaven.Common.DTOs.Players;
 /// <param name="Id">
 ///   The unique identifier of the player.
 /// </param>
+/// <param name="RoomId">
+/// The unique identifier of the room the player is in.
+/// </param>
 /// <param name="Name">
 ///   The unique name of the player.
 /// </param>
@@ -21,6 +24,7 @@ namespace Winterhaven.Common.DTOs.Players;
 [ExcludeFromCodeCoverage]
 public sealed record GetPlayerResponseDto(
     Guid Id,
+    Guid RoomId,
     string Name,
     double X,
     double Y);

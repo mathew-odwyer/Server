@@ -1,5 +1,7 @@
 /// @description Initialize default parameters.
 
+#macro room_identifier environment_get_variable("ROOM_ID")
+
 instance_singleton(obj_map_loader);
 
 /// @type {String}
@@ -17,7 +19,7 @@ _room_client = new RoomClient({ x_api_key: api_key });
 _logger.log(log_type.debug, "Loading room...");
 
 _room_client
-	.get_async({ room_id: environment_get_variable("ROOM_ID") })
+	.get_async({ room_id: room_identifier })
 	.next(method(self, function(response)
 	{
         show_debug_message(json_stringify(response, true));
