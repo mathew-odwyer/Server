@@ -22,12 +22,16 @@ internal sealed class PlayerEntityTypeConfiguration : EntityTypeConfigurationBas
         builder
             .Property(x => x.X)
             .IsRequired()
-            .HasDefaultValue(128);
+            .HasDefaultValue(128.0d);
 
         builder
             .Property(x => x.Y)
             .IsRequired()
-            .HasDefaultValue(128);
+            .HasDefaultValue(128.0d);
+
+        builder
+            .Property(x => x.RoomId)
+            .IsRequired();
 
         base.Configure(builder);
     }

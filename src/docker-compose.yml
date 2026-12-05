@@ -150,6 +150,7 @@ services:
       - XDG_CACHE_HOME=/root/.cache
       - XDG_CONFIG_HOME=/root/.config
       - XDG_DATA_HOME=/root/.local/share
+      - ROOM_ID=899274C3-1289-4ADF-9C7B-538359A133C2
     networks:
       - network
     restart: unless-stopped

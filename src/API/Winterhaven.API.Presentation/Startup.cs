@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Scalar.AspNetCore;
 using Winterhaven.API.Infrastructure.Extensions;
 using Winterhaven.API.Presentation.Extensions;
 using Winterhaven.API.Presentation.Options.Security;
@@ -44,7 +45,16 @@ internal sealed class Startup
             ServeUnknownFileTypes = true,
         });
 
-        application.UseEndpoints(x => x.MapControllers());
+        application.UseEndpoints(endpoints =>
+        {
+            endpoints.MapControllers();
+
+            if (environment.IsDevelopment())
+            {
+                endpoints.MapOpenApi();
+                endpoints.MapScalarApiReference();
+            }
+        });
     }
 
     public void ConfigureServices(IServiceCollection services)
@@ -53,6 +63,7 @@ internal sealed class Startup
 
         services.AddValidatedOptions<ApiOptions>(this.Configuration);
 
+        services.AddApiDocumentation();
         services.AddApiMappings();
         services.AddApiInfrastructureServices(this.Configuration);
         services.AddApiControllersWithFilters();

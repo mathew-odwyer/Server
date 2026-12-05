@@ -254,6 +254,7 @@ internal sealed class LogoutUserRequestHandlerTests
         this.player = new Player()
         {
             Name = "username",
+            RoomId = Guid.NewGuid(),
         };
 
         this.userAccount = new UserAccount()

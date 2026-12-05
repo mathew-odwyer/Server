@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
+using Winterhaven.API.Core.Application.Services.Rooms;
 using Winterhaven.API.Core.Application.Services.Users;
 using Winterhaven.API.Core.Domain.Entities.Players;
 using Winterhaven.API.Core.Domain.Entities.Users;
@@ -16,12 +17,16 @@ internal sealed class UserRegistrar : IUserRegistrar
 
     private readonly UserManager<IdentityUser<Guid>> userManager;
 
+    private readonly IRoomRegistry roomRegistry;
+
     public UserRegistrar(
         ILogger<UserRegistrar> logger,
-        UserManager<IdentityUser<Guid>> userManager)
+        UserManager<IdentityUser<Guid>> userManager,
+        IRoomRegistry roomRegistry)
     {
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         this.userManager = userManager ?? throw new ArgumentNullException(nameof(userManager));
+        this.roomRegistry = roomRegistry ?? throw new ArgumentNullException(nameof(roomRegistry));
     }
 
     public async Task<UserAccount> RegisterUserAsync(string emailAddress, string username, string password)
@@ -63,10 +68,15 @@ internal sealed class UserRegistrar : IUserRegistrar
             Username = identityUser.NormalizedUserName!,
             EmailAddress = identityUser.NormalizedEmail!.ToUpperInvariant(),
 
+            // TODO: We should look into creating a IPlayerFactory to handle the creation of Player entities, as this is not the responsibility of the UserRegistrar.
+            //       This would make the code more maintainable and testable, as well as adhere to SRP. Once the user account has been created,
+            //       we can use the player factory outside of this class to create the player entity and associate it with the user account.
+            //       This seems like a better approach than having the UserRegistrar be responsible for creating the player entity.
             Player = new Player()
             {
                 Id = identityUser.Id,
                 Name = identityUser.UserName!,
+                RoomId = this.roomRegistry.DefaultRoomDefinition.Id
             },
         };
 

@@ -415,6 +415,7 @@ internal sealed class RefreshTokenRequestHandlerTests
         this.player = new Player()
         {
             Name = "username",
+            RoomId = Guid.NewGuid(),
         };
 
         this.userAccount = new UserAccount()

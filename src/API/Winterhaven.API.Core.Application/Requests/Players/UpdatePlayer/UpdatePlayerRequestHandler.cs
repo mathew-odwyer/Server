@@ -80,6 +80,7 @@ public sealed class UpdatePlayerRequestHandler : IRequestHandler<UpdatePlayerReq
 
         player.X = request.X ?? player.X;
         player.Y = request.Y ?? player.Y;
+        player.RoomId = request.RoomId;
 
         await work.SaveAsync(cancellationToken).ConfigureAwait(false);
 

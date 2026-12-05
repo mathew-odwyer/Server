@@ -81,6 +81,7 @@ public sealed class GetPlayerRequestHandler : IRequestHandler<GetPlayerRequest, 
 
         return new GetPlayerResponse(
             Id: player.Id,
+            RoomId: player.RoomId,
             Name: player.Name,
             X: player.X,
             Y: player.Y);
