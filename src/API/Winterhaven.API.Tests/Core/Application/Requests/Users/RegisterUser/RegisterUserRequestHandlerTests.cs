@@ -187,6 +187,7 @@ internal sealed class RegisterUserRequestHandlerTests
             Player = new Player()
             {
                 Name = "player",
+                RoomId = Guid.NewGuid(),
             },
         };
 

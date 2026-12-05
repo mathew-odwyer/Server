@@ -35,6 +35,7 @@ function user_logged_out_event_handler(event)
 
     var dto = {
         player_id: player.identifier,
+        room_id: room_identifier,
         x: player.x,
         y: player.y,
     };

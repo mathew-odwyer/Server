@@ -11,6 +11,9 @@ namespace Winterhaven.API.Core.Application.Requests.Players.UpdatePlayer;
 /// <param name="PlayerId">
 ///   The identifier of the player to update.
 /// </param>
+/// <param name="RoomId">
+/// The identifier of the room the player is in.
+/// </param>
 /// <param name="X">
 ///   The optional X-coordinate of the player.
 /// </param>
@@ -20,6 +23,7 @@ namespace Winterhaven.API.Core.Application.Requests.Players.UpdatePlayer;
 [Authorize]
 public sealed record UpdatePlayerRequest(
     Guid PlayerId,
+    Guid RoomId,
     double? X,
     double? Y)
     : IRequest;

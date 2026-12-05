@@ -81,6 +81,7 @@ internal sealed class GetPlayerRequestHandlerTests
             Assert.That(response.Name, Is.SameAs(this.playerDto.Name));
             Assert.That(response.X, Is.EqualTo(this.playerDto.X));
             Assert.That(response.Y, Is.EqualTo(this.playerDto.Y));
+            Assert.That(response.RoomId, Is.EqualTo(this.player.RoomId));
         }
     }
 
@@ -103,8 +104,7 @@ internal sealed class GetPlayerRequestHandlerTests
             .Returns((UserAccount)null);
 
         // Act and assert
-        var exception = await Assert.ThrowsAsync<ResourceNotFoundException>(() =>
-            this.handler.Handle(request, default));
+        var exception = await Assert.ThrowsAsync<ResourceNotFoundException>(() => this.handler.Handle(request, default));
 
         using (Assert.EnterMultipleScope())
         {
@@ -130,6 +130,7 @@ internal sealed class GetPlayerRequestHandlerTests
         this.player = new Player()
         {
             Name = "Player",
+            RoomId = Guid.NewGuid(),
         };
 
         this.userAccount = new UserAccount()

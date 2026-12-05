@@ -1,4 +1,4 @@
 /// @description Cleanup resources.
 
-delete _map_client;
+delete _room_client;
 delete _logger;

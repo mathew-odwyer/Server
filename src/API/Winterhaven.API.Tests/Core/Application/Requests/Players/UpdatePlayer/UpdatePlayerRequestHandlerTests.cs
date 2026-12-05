@@ -62,7 +62,7 @@ internal sealed class UpdatePlayerRequestHandlerTests
         // Arrange
         double originalY = this.player.Y;
 
-        var request = new UpdatePlayerRequest(PlayerId: this.player.Id, X: 99, Y: null);
+        var request = new UpdatePlayerRequest(PlayerId: this.player.Id, RoomId: this.player.RoomId, X: 99, Y: null);
 
         // Act
         await this.handler.Handle(request, default).ConfigureAwait(false);
@@ -78,7 +78,7 @@ internal sealed class UpdatePlayerRequestHandlerTests
     public async Task HandleShouldInvokeGetByIdAsyncWithActorIdWhenRequestIsNotNull()
     {
         // Arrange
-        var request = new UpdatePlayerRequest(PlayerId: this.player.Id, X: 0, Y: 0);
+        var request = new UpdatePlayerRequest(PlayerId: this.player.Id, RoomId: this.player.RoomId, X: 0, Y: 0);
 
         // Act
         await this.handler.Handle(request, default).ConfigureAwait(false);
@@ -88,24 +88,22 @@ internal sealed class UpdatePlayerRequestHandlerTests
     }
 
     [Test]
-    public async Task HandleShouldThrowResourceNotFoundExceptionWhenPlayerRepositoryyReturnsNull()
+    public async Task HandleShouldThrowResourceNotFoundExceptionWhenPlayerRepositoryReturnsNull()
     {
         // Arrange
-        var request = new UpdatePlayerRequest(PlayerId: this.player.Id, X: 0, Y: 0);
+        var request = new UpdatePlayerRequest(PlayerId: this.player.Id, RoomId: this.player.RoomId, X: 0, Y: 0);
 
         this.playerRepository.GetByIdAsync(this.player.Id).ReturnsNull();
-        await
 
-                // Act and assert
-                Assert.ThrowsAsync<ResourceNotFoundException>(() => this.handler.Handle(request, default));
+        // Act and assert
+        await Assert.ThrowsAsync<ResourceNotFoundException>(() => this.handler.Handle(request, default));
     }
 
     [Test]
     public async Task HandleShouldThrowArgumentNullExceptionWhenRequestIsNull()
     {
-        await
         // Act and assert
-        Assert.ThrowsAsync<ArgumentNullException>(() => this.handler.Handle(null, default));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => this.handler.Handle(null, default));
     }
 
     [Test]
@@ -114,6 +112,7 @@ internal sealed class UpdatePlayerRequestHandlerTests
         // Arrange
         var request = new UpdatePlayerRequest(
             PlayerId: this.player.Id,
+            RoomId: this.player.RoomId,
             X: 0,
             Y: 0);
 
@@ -130,6 +129,7 @@ internal sealed class UpdatePlayerRequestHandlerTests
         // Arrange
         var request = new UpdatePlayerRequest(
             PlayerId: this.player.Id,
+            RoomId: this.player.RoomId,
             X: 0,
             Y: 0);
 
@@ -146,7 +146,7 @@ internal sealed class UpdatePlayerRequestHandlerTests
         double originalX = this.player.X;
         double originalY = this.player.Y;
 
-        var request = new UpdatePlayerRequest(PlayerId: this.player.Id, X: null, Y: null);
+        var request = new UpdatePlayerRequest(PlayerId: this.player.Id, RoomId: this.player.RoomId, X: null, Y: null);
 
         // Act
         await this.handler.Handle(request, default).ConfigureAwait(false);
@@ -164,6 +164,7 @@ internal sealed class UpdatePlayerRequestHandlerTests
         // Arrange
         var request = new UpdatePlayerRequest(
             this.player.Id,
+            this.player.RoomId,
             X: 1,
             Y: 2);
 
@@ -179,11 +180,26 @@ internal sealed class UpdatePlayerRequestHandlerTests
     }
 
     [Test]
+    public async Task HandleShouldSetPlayerRoomIdToRequestRoomId()
+    {
+        // Arrange
+        var requestedRoomId = Guid.NewGuid();
+        var request = new UpdatePlayerRequest(this.player.Id, requestedRoomId, X: null, Y: null);
+
+        // Act
+        await this.handler.Handle(request, default).ConfigureAwait(false);
+
+        // Assert
+        Assert.That(this.player.RoomId, Is.EqualTo(requestedRoomId));
+    }
+
+    [Test]
     public async Task HandleShouldInvokeSaveAsyncWhenPlayerIsFound()
     {
         // Arrange
         var request = new UpdatePlayerRequest(
             PlayerId: this.player.Id,
+            RoomId: this.player.RoomId,
             X: 0,
             Y: 0);
 
@@ -212,6 +228,7 @@ internal sealed class UpdatePlayerRequestHandlerTests
         {
             Id = Guid.NewGuid(),
             Name = "Player",
+            RoomId = Guid.NewGuid(),
         };
 
         this.playerRepository.GetByIdAsync(this.player.Id).Returns(this.player);

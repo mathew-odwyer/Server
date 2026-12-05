@@ -12,9 +12,9 @@ using Microsoft.IdentityModel.Tokens;
 using Winterhaven.API.Presentation.Authentication;
 using Winterhaven.API.Presentation.Filters;
 using Winterhaven.API.Presentation.Formatters;
-using Winterhaven.API.Presentation.Mappings.Maps;
 using Winterhaven.API.Presentation.Mappings.Players;
 using Winterhaven.API.Presentation.Mappings.Users;
+using Winterhaven.API.Presentation.OpenApi;
 
 namespace Winterhaven.API.Presentation.Extensions;
 
@@ -60,6 +60,19 @@ internal static class ServiceCollectionExtensions
         return services;
     }
 
+    internal static IServiceCollection AddApiDocumentation(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+
+        services.AddOpenApi(options =>
+        {
+            options.AddDocumentTransformer<AuthenticationSecuritySchemeDocumentTransformer>();
+            options.AddOperationTransformer<AuthorizationSecurityOperationTransformer>();
+        });
+
+        return services;
+    }
+
     internal static IServiceCollection AddApiAuthorization(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -99,7 +112,6 @@ internal static class ServiceCollectionExtensions
         {
             x.AddProfile<UserMapper>();
             x.AddProfile<PlayerMapper>();
-            x.AddProfile<MapMapper>();
         });
 
         return services;
